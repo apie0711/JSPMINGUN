@@ -42,7 +42,10 @@ var favoriteQueue = Promise.resolve();
 function setFavoriteButton(button, liked) {
   button.setAttribute("aria-pressed", String(liked));
   button.setAttribute("aria-label", liked ? "찜 취소" : "찜하기");
-  button.querySelector("svg")?.setAttribute("fill", liked ? "currentColor" : "none");
+  var icon = button.querySelector("svg");
+  if (icon) {
+    icon.setAttribute("fill", liked ? "currentColor" : "none");
+  }
 }
 function drawFavorites(result) {
   var ids = new Set(result.products.map(function (product) { return product.id; }));
