@@ -32,6 +32,7 @@
 </div><img src="<%= base %>/assets/neon-heroes.png" alt="<%= escape(product.name) %>" style="object-position:<%= position %>" class="h-full w-full object-cover mix-blend-lighten transition duration-700 group-hover:scale-105"/>
 <div class="absolute inset-0 bg-gradient-to-t from-[#0c0d14]/65 via-transparent to-transparent">
 </div>
+<a class="product-photo-link" href="<%= base %>/product.jsp?id=<%= product.id %>" aria-label="<%= escape(product.name) %> 상세 보기"></a>
 <% if (!badge.isEmpty()) { %><span class="absolute left-3 top-3 rounded bg-white px-2 py-1 text-[9px] font-black tracking-wider text-[#0a0b12]">
 <%= badge %></span>
 <% } %>
@@ -44,7 +45,7 @@
 <%= escape(series) %>
 </p>
 <h3 class="mt-2 line-clamp-2 text-sm font-semibold leading-6 text-black/85 sm:text-[15px]">
-<%= escape(product.name) %>
+<a href="<%= base %>/product.jsp?id=<%= product.id %>"><%= escape(product.name) %></a>
 </h3>
 <div class="mt-2 flex items-baseline gap-2"><span class="price-text text-sm font-extrabold sm:text-base">
 <%= price(product.price) %></span>

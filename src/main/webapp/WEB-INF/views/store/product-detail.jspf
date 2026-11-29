@@ -1,0 +1,21 @@
+<%@ page pageEncoding="UTF-8" %>
+<section class="site-info">
+    <a class="detail-back" href="<%= base %>/new.jsp">← 상품 목록</a>
+    <% if (detail == null) { %>
+        <h1 class="shop-display"><%= databaseError ? "상품을 불러오지 못했어요" : "상품을 찾을 수 없어요" %></h1>
+    <% } else { %>
+        <div class="product-detail" data-product-id="<%= detail.id %>">
+            <img src="<%= base %>/assets/neon-heroes.png" alt="<%= escape(detail.name) %>" style="object-position:<%= safePosition(detail.pos) %>">
+            <div>
+                <p class="eyebrow"><%= escape(detail.kind) %></p>
+                <h1 class="shop-display"><%= escape(detail.name) %></h1>
+                <p class="detail-price price-text">
+                    <strong><%= price(detail.price) %></strong>
+                    <% if (detail.oldPrice > detail.price) { %><del><%= price(detail.oldPrice) %></del><% } %>
+                </p>
+                <button type="button" data-add class="primary-button">장바구니 담기</button>
+                <a href="<%= base %>/cart.jsp" class="secondary-button">장바구니 보기</a>
+            </div>
+        </div>
+    <% } %>
+</section>
