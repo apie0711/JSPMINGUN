@@ -1,9 +1,5 @@
 <%@ page pageEncoding="UTF-8" %>
-<header class="community-header">
-    <a href="<%= base %>/" class="community-logo">MOEBOX</a>
-    <a href="<%= base %>/">쇼핑몰 홈</a>
-</header>
-    <nav class="community-tabs" aria-label="커뮤니티 메뉴">
+<nav class="community-tabs" aria-label="커뮤니티 메뉴">
         <a href="<%= board %>?kind=topic" <%= review ? "" : "aria-current=\"page\"" %>>자유게시판</a>
         <a href="<%= board %>?kind=review" <%= review ? "aria-current=\"page\"" : "" %>>상품 후기</a>
     </nav>

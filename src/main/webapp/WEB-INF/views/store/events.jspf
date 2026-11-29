@@ -1,0 +1,10 @@
+<%@ page pageEncoding="UTF-8" %>
+<section class="site-info">
+    <p class="eyebrow">MOEBOX EVENTS</p>
+    <h1 class="shop-display">이벤트</h1>
+    <article>
+        <h2>모에박스 한정 컬렉션</h2>
+        <p>오리지널 일러스트와 굿즈를 모은 한정 컬렉션을 둘러보세요.</p>
+        <a class="primary-button mt-5" href="<%= base %>/collection.jsp">한정판 보기</a>
+    </article>
+</section>

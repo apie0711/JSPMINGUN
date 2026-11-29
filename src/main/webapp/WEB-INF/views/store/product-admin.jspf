@@ -1,5 +1,5 @@
 <%@ page pageEncoding="UTF-8" %>
-<details id="admin" class="store-admin"><summary>상품 관리</summary>
+<details open id="admin" class="store-admin"><summary>상품 관리</summary>
 <form id="admin-form" class="admin-form"><input type="hidden" name="id" value="0">
 <label>관리자 키<input type="password" name="key" autocomplete="off" required="" value=""/>
 </label>
@@ -20,7 +20,7 @@
 </p>
 <ul>
 <% for (Product product : products) { %>
-<li data-admin-id="<%= product.id %>" data-old-price="<%= product.oldPrice %>">
+<li data-admin-id="<%= product.id %>" data-name="<%= escape(product.name) %>" data-kind="<%= escape(product.kind) %>" data-price="<%= product.price %>" data-old-price="<%= product.oldPrice %>">
   <span>
 <%= escape(product.name) %> · <%= price(product.price) %></span>
   <div class="admin-actions">

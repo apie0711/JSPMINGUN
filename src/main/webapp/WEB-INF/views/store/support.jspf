@@ -1,0 +1,13 @@
+<%@ page pageEncoding="UTF-8" %>
+<section class="site-info">
+    <h1 class="shop-display">쇼핑몰 안내</h1>
+    <article>
+        <h2>모에박스 소개</h2>
+        <p>게임과 애니메이션을 좋아하는 사람들을 위한 굿즈 편집숍이에요.</p>
+    </article>
+    <article>
+        <h2>쇼핑몰 이용 방법</h2>
+        <p>신상품에서 굿즈를 찾아 장바구니에 담고, 커뮤니티에서 상품 후기와 댓글을 읽을 수 있어요.</p>
+        <a class="primary-button mt-5" href="<%= base %>/community.jsp">커뮤니티 보기</a>
+    </article>
+</section>

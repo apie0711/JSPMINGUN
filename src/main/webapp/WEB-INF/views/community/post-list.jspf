@@ -4,7 +4,7 @@
             <% if (member != null) { %>
                 <a class="primary-button" href="<%= board %>?kind=<%= kind %>&amp;view=write"><%= review ? "후기 쓰기" : "글 쓰기" %></a>
             <% } else { %>
-                <a class="primary-button" href="<%= base %>/?return=community&amp;kind=<%= kind %>#login">로그인하고 글 쓰기</a>
+                <a class="primary-button" href="<%= base %>/login.jsp?return=community&amp;kind=<%= kind %>">로그인하고 글 쓰기</a>
             <% } %>
         </div>
         <% if (posts.isEmpty()) { %>

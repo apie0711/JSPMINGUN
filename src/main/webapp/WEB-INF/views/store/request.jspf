@@ -1,0 +1,63 @@
+<%@ page pageEncoding="UTF-8" %>
+<%!
+private static String escape(String value) {
+    if (value == null) return "";
+    return value.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+        .replace(String.valueOf((char) 34), "&quot;").replace("'", "&#39;");
+}
+
+private static String pageParameter(String value, int limit) {
+    String cleaned = value == null ? "" : value.strip();
+    return cleaned.substring(0, Math.min(cleaned.length(), limit));
+}
+
+private static String price(int value) {
+    return String.format(Locale.KOREA, "%,d원", value);
+}
+
+private static String safePosition(String value) {
+    return value != null && value.matches("[0-9]{1,3}% [0-9]{1,3}%") ? value : "50% 50%";
+}
+%>
+<%
+response.setHeader("Cache-Control", "no-store");
+String base = escape(request.getContextPath());
+List<Product> products = List.of();
+boolean databaseError = false;
+try {
+    if (List.of("home", "new", "best", "collection", "admin").contains(activePage)) {
+        products = new ProductDao().list();
+    }
+} catch (SQLException error) {
+    application.log("MOEBOX storefront query failed", error);
+    products = List.of();
+    databaseError = true;
+}
+%>
+<%
+String searchTerm = pageParameter(request.getParameter("q"), 120);
+String categoryName = pageParameter(request.getParameter("category"), 40);
+List<Product> displayProducts = new java.util.ArrayList<>(products);
+String productsTitle = "새로 들어왔어요";
+String productsEyebrow = "JUST DROPPED";
+if ("new".equals(activePage)) {
+    String normalizedQuery = searchTerm.toLowerCase(Locale.ROOT);
+    String selectedCategory = categoryName;
+    displayProducts.removeIf(p -> {
+        boolean matchesCategory = selectedCategory.isEmpty() || selectedCategory.equals(p.kind)
+            || ("패션 · 잡화".equals(selectedCategory) && List.of("키링", "데스크 매트").contains(p.kind));
+        return !matchesCategory || !(p.name + " " + p.kind).toLowerCase(Locale.ROOT).contains(normalizedQuery);
+    });
+    displayProducts.sort(java.util.Comparator.comparingInt((Product p) -> p.id).reversed());
+    if (!searchTerm.isEmpty()) productsTitle = "검색 결과 · " + searchTerm;
+    else if (!categoryName.isEmpty()) productsTitle = categoryName;
+} else if ("best".equals(activePage)) {
+    displayProducts.removeIf(p -> p.id != 3);
+    productsTitle = "베스트 상품";
+    productsEyebrow = "BEST PICKS";
+} else if ("collection".equals(activePage)) {
+    displayProducts.removeIf(p -> p.id != 2);
+    productsTitle = "한정 컬렉션 상품";
+    productsEyebrow = "MOEBOX EXCLUSIVE";
+}
+%>

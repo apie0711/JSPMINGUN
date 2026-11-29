@@ -33,6 +33,6 @@
                     <button class="primary-button" name="action" value="comment">댓글 등록</button>
                 </form>
             <% } else { %>
-                <a class="community-login" href="<%= base %>/?return=community&amp;id=<%= id %>#login">로그인하고 댓글 쓰기</a>
+                <a class="community-login" href="<%= base %>/login.jsp?return=community&amp;id=<%= id %>">로그인하고 댓글 쓰기</a>
             <% } %>
         </section>

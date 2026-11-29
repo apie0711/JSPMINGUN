@@ -3,17 +3,17 @@
 <div class="mx-auto max-w-[1440px] px-5 lg:px-9">
 <div class="section-heading">
 <div>
-<p class="eyebrow">JUST DROPPED</p>
-<h2 id="product-heading">새로 들어왔어요</h2>
+<p class="eyebrow"><%= productsEyebrow %></p>
+<h2 id="product-heading"><%= escape(productsTitle) %></h2>
 </div>
-<button class="view-all" data-category="">신상품 전체보기 <svg class="" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m14 7 5 5-5 5"></path></svg>
-</button>
+<a class="view-all" href="<%= base %>/new.jsp">신상품 전체보기 <svg class="" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m14 7 5 5-5 5"></path></svg>
+</a>
 </div>
 <div class="mt-9 grid grid-cols-2 gap-x-3 gap-y-9 lg:grid-cols-4 lg:gap-5">
-<p id="product-status" class="col-span-full text-sm text-black/60" <% if (!products.isEmpty()) { %>hidden<% } %> role="status">
+<p id="product-status" class="col-span-full text-sm text-black/60" <% if (!displayProducts.isEmpty()) { %>hidden<% } %> role="status">
 <%= databaseError ? "상품을 불러오지 못했어요. MySQL 연결을 확인해주세요." : "표시할 상품이 없어요." %>
 </p>
-<% for (Product product : products) {
+<% for (Product product : displayProducts) {
     String position = safePosition(product.pos);
     String series = product.kind;
     String badge = "";
