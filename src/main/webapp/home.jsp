@@ -1,6 +1,7 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" trimDirectiveWhitespaces="true" session="false" %>
 <%@ page import="java.util.List,java.util.Locale,java.sql.SQLException,moebox.ProductDao,moebox.ProductDao.Product" %>
 <%@ include file="/WEB-INF/db.jsp" %>
+<%@ include file="/WEB-INF/category-photos.jspf" %>
 <%
 String activePage = "home";
 String pageTitle = "애니 굿즈 쇼핑몰";
@@ -43,6 +44,7 @@ try {
 <%
 String searchTerm = pageParameter(request.getParameter("q"), 120);
 String categoryName = pageParameter(request.getParameter("category"), 40);
+Map<String, String> categoryPhotos = categoryPhotos(products);
 List<Product> displayProducts = new java.util.ArrayList<>(products);
 String productsTitle = "새로 들어왔어요";
 String productsEyebrow = "JUST DROPPED";
@@ -234,16 +236,16 @@ String[][] navLinks = {
                 </header>
             </div>
             <main id="main-content">
-                <section class="relative isolate min-h-[620px] overflow-hidden border-b border-black/5 bg-[#f2eefb] lg:min-h-[680px]">
+                <section class="home-hero relative isolate min-h-[620px] overflow-hidden border-b border-black/5 bg-[#f2eefb] lg:min-h-[680px]">
                     <div class="absolute inset-y-0 right-0 w-full lg:w-[72%]">
                         <img
                             src="<%= base %>/assets/neon-heroes.png"
                             alt="모에박스 오리지널 캐릭터 컬렉션"
                             class="hero-image absolute inset-0 h-full w-full object-cover opacity-90"/>
-                        <div class="absolute inset-0
+                        <div class="home-hero-scrim absolute inset-0
                             bg-[linear-gradient(90deg,#f2eefb_0%,rgba(242,238,251,.96)_18%,rgba(242,238,251,.08)_68%,rgba(242,238,251,.22)_100%)]">
                         </div>
-                        <div class="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-[#f2eefb] to-transparent">
+                        <div class="home-hero-fade absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-[#f2eefb] to-transparent">
                         </div>
                     </div>
                     <div class="relative mx-auto flex min-h-[620px] max-w-[1440px] items-center px-5 pb-20 pt-16 lg:min-h-[680px] lg:px-9">
@@ -307,9 +309,8 @@ String[][] navLinks = {
                             class="category-card group"
                             href="<%= base %>/new.jsp?category=<%= java.net.URLEncoder.encode("피규어", java.nio.charset.StandardCharsets.UTF_8) %>">
                             <img
-                            src="<%= base %>/assets/neon-heroes.png"
-                            alt=""
-                            style="object-position:17% 21%"/>
+                            src="<%= base %><%= categoryPhotos.getOrDefault("피규어", "/assets/neon-heroes.png") %>"
+                            alt=""/>
                             <div class="absolute inset-0 bg-gradient-to-t from-[#080910] via-transparent to-white/5">
                             </div>
                             <div class="absolute inset-x-0 bottom-0 flex items-end justify-between p-4 text-left text-white sm:p-6">
@@ -336,9 +337,8 @@ String[][] navLinks = {
                             class="category-card group"
                             href="<%= base %>/new.jsp?category=<%= java.net.URLEncoder.encode("아크릴 굿즈", java.nio.charset.StandardCharsets.UTF_8) %>">
                             <img
-                            src="<%= base %>/assets/neon-heroes.png"
-                            alt=""
-                            style="object-position:46% 48%"/>
+                            src="<%= base %><%= categoryPhotos.getOrDefault("아크릴 굿즈", "/assets/neon-heroes.png") %>"
+                            alt=""/>
                             <div class="absolute inset-0 bg-gradient-to-t from-[#080910] via-transparent to-white/5">
                             </div>
                             <div class="absolute inset-x-0 bottom-0 flex items-end justify-between p-4 text-left text-white sm:p-6">
@@ -365,9 +365,8 @@ String[][] navLinks = {
                             class="category-card group"
                             href="<%= base %>/new.jsp?category=ALL">
                             <img
-                            src="<%= base %>/assets/neon-heroes.png"
-                            alt=""
-                            style="object-position:78% 25%"/>
+                            src="<%= base %><%= categoryPhotos.getOrDefault("ALL", "/assets/neon-heroes.png") %>"
+                            alt=""/>
                             <div class="absolute inset-0 bg-gradient-to-t from-[#080910] via-transparent to-white/5">
                             </div>
                             <div class="absolute inset-x-0 bottom-0 flex items-end justify-between p-4 text-left text-white sm:p-6">
@@ -393,9 +392,8 @@ String[][] navLinks = {
                             class="category-card group"
                             href="<%= base %>/new.jsp?category=<%= java.net.URLEncoder.encode("포토카드", java.nio.charset.StandardCharsets.UTF_8) %>">
                             <img
-                            src="<%= base %>/assets/neon-heroes.png"
-                            alt=""
-                            style="object-position:60% 70%"/>
+                            src="<%= base %><%= categoryPhotos.getOrDefault("포토카드", "/assets/neon-heroes.png") %>"
+                            alt=""/>
                             <div class="absolute inset-0 bg-gradient-to-t from-[#080910] via-transparent to-white/5">
                             </div>
                             <div class="absolute inset-x-0 bottom-0 flex items-end justify-between p-4 text-left text-white sm:p-6">
@@ -570,7 +568,7 @@ String[][] navLinks = {
                         </div>
                     </div>
                 </section>
-                <section class="border-t border-black/5 bg-[#f4f1ea]">
+                <section class="home-benefits border-t border-black/5 bg-[#f4f1ea]">
                     <div class="mx-auto grid max-w-[1200px] grid-cols-1 divide-y divide-black/8 px-5 py-6 sm:grid-cols-3 sm:divide-x sm:divide-y-0 lg:px-9">
                         <div class="flex items-center gap-4 px-4 py-6 sm:justify-center">
                             <svg
@@ -643,7 +641,7 @@ String[][] navLinks = {
                             class="flex items-center gap-2 text-lg font-black">
                             <span class="h-6 w-6 rotate-45 rounded-[7px] bg-gradient-to-br from-violet-500 to-[#ff4f7b]"></span>MOEBOX
                         </a>
-                        <p class="mt-5 max-w-xs text-xs leading-6 text-black/60">게임과 애니메이션을 좋아하는 사람들을 위한 굿즈 편집숍.</p>
+                        <p class="mt-5 max-w-xs text-xs leading-6 text-black/60">게임과 애니메이션을 좋아하는 사람들을 위한 굿즈 숍.</p>
                     </div>
                     <nav aria-label="쇼핑 메뉴">
                         <p class="text-[11px] font-black tracking-[.16em]">SHOP</p>

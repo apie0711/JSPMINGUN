@@ -1,0 +1,20 @@
+<%@ page pageEncoding="UTF-8" %>
+<%@ page import="java.util.ArrayList,java.util.Comparator,java.util.HashMap,java.util.HashSet,java.util.List,java.util.Map,java.util.Set,moebox.ProductDao.Product" %>
+<%!
+private static Map<String, String> categoryPhotos(List<Product> products) {
+    List<Product> newestFirst = new ArrayList<>(products);
+    newestFirst.sort(Comparator.comparingInt((Product product) -> product.id).reversed());
+    Map<String, String> photos = new HashMap<>();
+    Set<String> usedImages = new HashSet<>();
+    for (String kind : List.of("피규어", "아크릴 굿즈", "포토카드", "ALL")) {
+        for (Product product : newestFirst) {
+            if (("ALL".equals(kind) || kind.equals(product.kind))
+                    && product.hasPhoto() && usedImages.add(product.imagePath())) {
+                photos.put(kind, product.imagePath());
+                break;
+            }
+        }
+    }
+    return photos;
+}
+%>

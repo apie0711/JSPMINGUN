@@ -314,6 +314,7 @@ function initializeAccount() {
     var signedIn = Boolean(email);
     byId("account-email").textContent = email;
     byId("account-signed-in").hidden = !signedIn;
+    if (byId("account-auth")) byId("account-auth").hidden = signedIn;
     accountTabs.hidden = signedIn;
     accountForm.hidden = signedIn;
     if (signedIn) loadFavorites();

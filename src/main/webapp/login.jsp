@@ -76,7 +76,7 @@ if ("new".equals(activePage)) {
         <link rel="icon" href="<%= base %>/assets/favicon.png">
         <link rel="stylesheet" href="<%= base %>/assets/store.css">
         <link rel="stylesheet" href="<%= base %>/assets/site.css">
-        <link rel="stylesheet" href="<%= base %>/assets/pages/login.css">
+        <link rel="stylesheet" href="<%= base %>/assets/pages/login.css?v=2">
         <link rel="stylesheet" href="<%= base %>/assets/theme.css">
         <script src="<%= base %>/assets/theme.js"></script>
         <script src="<%= base %>/assets/navigation.js" defer></script>
@@ -231,7 +231,7 @@ String[][] navLinks = {
             </div>
             <main id="main-content">
                 <section id="account" class="standalone-account">
-                    <div class="relative mx-auto w-full max-w-[430px] rounded-2xl border border-black/8 bg-white p-6 text-[#191820] shadow-2xl sm:p-8">
+                    <div id="account-auth" class="relative mx-auto w-full max-w-[430px] rounded-2xl border border-black/8 bg-white p-6 text-[#191820] shadow-2xl sm:p-8">
 
                         <div class="mb-7 flex items-center gap-2 text-lg font-black"> MOEBOX</div>
                         <%
@@ -278,38 +278,56 @@ if (!returnQuery.isEmpty() && returnId != null && returnId.matches("[1-9][0-9]{0
                                 class="h-12 w-full rounded-lg bg-violet-600 text-sm font-extrabold text-white
                                     transition hover:bg-violet-500 disabled:opacity-50"><%= signupPage ? "회원가입 완료" : "로그인" %></button>
                         </form>
-                        <div id="account-signed-in" hidden class="space-y-4">
-                            <section aria-labelledby="profile-title">
-                                <h2 id="profile-title" class="font-bold">내 프로필</h2>
-                                <p id="profile-nickname"></p>
-                                <details class="mt-2">
-                                    <summary>프로필 수정</summary>
-                                    <form id="profile-form" class="mt-2 space-y-2">
-                                        <label class="block" for="profile-input">닉네임</label>
-                                        <input id="profile-input" name="nickname" class="w-full rounded-lg border border-black/10 px-3 py-2" minlength="2" maxlength="24" required>
-                                        <button class="primary-button" type="submit">저장</button>
-                                    </form>
-                                </details>
-                                <p id="profile-status" role="status"></p>
-                            </section>
-                            <p id="account-email">
-                            </p>
-                            <%@ include file="/WEB-INF/favorites.jspf" %>
-                            <section class="account-favorites" aria-labelledby="coupon-title">
-                                <h2 id="coupon-title">쿠폰 보관함</h2>
-                                <p>신규 회원 가입 쿠폰 <strong>3,000원</strong></p>
-                                <p>시연용 쿠폰</p>
-                            </section>
-                            <section class="account-favorites" aria-labelledby="orders-title">
-                                <h2 id="orders-title">주문·배송</h2>
-                                <p id="order-status" role="status"></p>
-                                <ul id="account-orders"></ul>
-                            </section>
-                            <button type="button" id="account-logout" class="primary-button">로그아웃</button>
+                    </div>
+                    <div id="account-signed-in" class="account-dashboard" hidden>
+                        <h1 class="account-title shop-display">마이페이지</h1>
+                        <div class="account-layout">
+                            <nav class="account-menu" aria-label="마이페이지 메뉴">
+                                <a href="#orders-title">주문·배송</a>
+                                <a href="#favorites-title">찜한 상품</a>
+                                <a href="#coupon-title">쿠폰 보관함</a>
+                                <a href="#profile-title">내 프로필</a>
+                                <a href="<%= base %>/my-box.jsp">My Box</a>
+                            </nav>
+                            <div class="account-content">
+                                <section class="account-profile" aria-labelledby="profile-title">
+                                    <div class="account-identity">
+                                        <h2 id="profile-title">내 프로필</h2>
+                                        <p id="profile-nickname"></p>
+                                        <p id="account-email"></p>
+                                    </div>
+                                    <div class="account-profile-actions">
+                                        <details>
+                                            <summary>프로필 수정</summary>
+                                            <form id="profile-form" class="mt-2 space-y-2">
+                                                <label class="block" for="profile-input">닉네임</label>
+                                                <input id="profile-input" name="nickname" class="w-full rounded-lg border border-black/10 px-3 py-2" minlength="2" maxlength="24" required>
+                                                <button class="primary-button" type="submit">저장</button>
+                                            </form>
+                                        </details>
+                                        <button type="button" id="account-logout">로그아웃</button>
+                                    </div>
+                                    <p class="account-profile-status" id="profile-status" role="status"></p>
+                                </section>
+                                <section class="account-favorites" aria-labelledby="orders-title">
+                                    <h2 id="orders-title">주문·배송</h2>
+                                    <p id="order-status" role="status"></p>
+                                    <ul id="account-orders"></ul>
+                                </section>
+                                <%@ include file="/WEB-INF/favorites.jspf" %>
+                                <section class="account-favorites" aria-labelledby="coupon-title">
+                                    <h2 id="coupon-title">쿠폰 보관함</h2>
+                                    <div class="account-coupon">
+                                        <p>신규 회원 가입 쿠폰</p>
+                                        <strong>3,000원</strong>
+                                        <small>시연용 쿠폰</small>
+                                    </div>
+                                </section>
+                            </div>
                         </div>
+                    </div>
                         <p id="account-error" role="alert" class="mt-3 text-sm text-red-800">
                         </p>
-                    </div>
                 </section>
             </main>
             <footer class="border-t border-black/5 bg-[#faf9f6] px-5 pb-10 pt-14 lg:px-9">
@@ -320,7 +338,7 @@ if (!returnQuery.isEmpty() && returnId != null && returnId.matches("[1-9][0-9]{0
                             class="flex items-center gap-2 text-lg font-black">
                             <span class="h-6 w-6 rotate-45 rounded-[7px] bg-gradient-to-br from-violet-500 to-[#ff4f7b]"></span>MOEBOX
                         </a>
-                        <p class="mt-5 max-w-xs text-xs leading-6 text-black/60">게임과 애니메이션을 좋아하는 사람들을 위한 굿즈 편집숍.</p>
+                        <p class="mt-5 max-w-xs text-xs leading-6 text-black/60">게임과 애니메이션을 좋아하는 사람들을 위한 굿즈 숍.</p>
                     </div>
                     <nav aria-label="쇼핑 메뉴">
                         <p class="text-[11px] font-black tracking-[.16em]">SHOP</p>

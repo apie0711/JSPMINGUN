@@ -69,3 +69,48 @@
 [data-theme="dark"] .my-box-gallery img {
   background-color: var(--dark-panel);
 }
+[data-theme="dark"] .site-header :is(.nav-link, .icon-button, #menu-toggle, .theme-toggle) {
+  color: var(--dark-text);
+}
+[data-theme="dark"] .site-header .nav-link:is([aria-current], :hover, :focus-visible) {
+  color: var(--dark-accent);
+}
+[data-theme="dark"] .site-header .icon-button:is(:hover, :focus-visible) {
+  color: var(--dark-accent);
+  background-color: var(--dark-raised);
+}
+[data-theme="dark"] #mobile-menu [aria-current] {
+  background-color: var(--dark-raised);
+  color: var(--dark-accent);
+}
+[data-theme="dark"] .home-hero {
+  background-color: var(--dark-bg);
+  color: var(--dark-text);
+}
+[data-theme="dark"] .home-hero-scrim {
+  background: linear-gradient(90deg, #18141f 0%, #18141f 28%, #18141fe8 44%, #18141f30 80%);
+}
+[data-theme="dark"] .home-hero-fade {
+  background: linear-gradient(to top, var(--dark-bg), transparent);
+}
+[data-theme="dark"] .home-benefits {
+  background-color: var(--dark-bg);
+  color: var(--dark-text);
+}
+[data-theme="dark"] .home-benefits [class*="text-black/"] {
+  color: var(--dark-muted);
+}
+[data-theme="dark"] .home-benefits [class*="divide-black/"] > :not(:last-child) {
+  border-color: var(--dark-border);
+}
+[data-theme="dark"] .home-hero .shop-hero-title > .text-gradient {
+  background-image: linear-gradient(100deg, #d4b2ff, #ff9cce 54%, #ff9c9e);
+}
+[data-theme="dark"] .home-hero :is(.bg-black\/15, .bg-black\/20) {
+  background-color: var(--dark-border);
+}
+@media (max-width: 63.99rem) {
+  [data-theme="dark"] .home-hero-scrim {
+    background: linear-gradient(90deg, #18141ff5, #18141fd9 65%, #18141f73);
+  }
+}

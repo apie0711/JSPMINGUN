@@ -369,7 +369,7 @@ String[][] navLinks = {
                             class="flex items-center gap-2 text-lg font-black">
                             <span class="h-6 w-6 rotate-45 rounded-[7px] bg-gradient-to-br from-violet-500 to-[#ff4f7b]"></span>MOEBOX
                         </a>
-                        <p class="mt-5 max-w-xs text-xs leading-6 text-black/60">게임과 애니메이션을 좋아하는 사람들을 위한 굿즈 편집숍.</p>
+                        <p class="mt-5 max-w-xs text-xs leading-6 text-black/60">게임과 애니메이션을 좋아하는 사람들을 위한 굿즈 숍.</p>
                     </div>
                     <nav aria-label="쇼핑 메뉴">
                         <p class="text-[11px] font-black tracking-[.16em]">SHOP</p>
