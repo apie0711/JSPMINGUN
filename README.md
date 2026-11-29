@@ -1,1 +1,28 @@
-# JSPMINGUN
+# 모에박스 JSP 쇼핑몰
+
+JSP가 MySQL에서 읽은 상품으로 페이지를 렌더링한다. 검색과 카테고리 필터, 장바구니 패널, 로그인 창은 브라우저의 JavaScript로 동작한다. CSS·이미지·JavaScript가 모두 WAR에 포함된다.
+
+## Eclipse에서 실행
+
+1. JDK 17 이상, Eclipse Enterprise Java and Web Developers, Tomcat 9, MySQL 8을 준비한다.
+2. MySQL에서 프로젝트의 `schema.sql`을 새 과제용 DB에 한 번 실행한다.
+3. Eclipse의 **File → Import → Maven → Existing Maven Projects**에서 이 프로젝트의 `pom.xml`이 있는 폴더를 선택한다.
+4. **Servers → New Server**에서 Apache Tomcat v9.0을 추가하고 `moebox-api` 프로젝트를 선택한다. Tomcat의 **Modules** 탭에서 경로가 `/moebox-api`인지 확인한다.
+5. Tomcat 서버 편집기의 **Open launch configuration → Environment**에 아래 값을 추가한다.
+
+   | 이름 | 값 |
+   | --- | --- |
+   | `MOEBOX_DB_URL` | `jdbc:mysql://localhost:3306/moebox` |
+   | `MOEBOX_DB_USER` | MySQL 사용자명 |
+   | `MOEBOX_DB_PASSWORD` | 위 계정의 비밀번호 |
+   | `MOEBOX_ADMIN_KEY` | 상품 관리 화면에서 입력할 키 |
+
+6. Tomcat을 시작하고 `http://localhost:8080/moebox-api/`를 연다. Tomcat에서 다른 포트를 지정했다면 해당 포트를 사용한다.
+
+## 시연
+
+- 화면 하단에서 **상품 관리**를 열고 관리자 키를 입력한다. 상품을 등록·조회·수정·삭제하면 고객용 상품 목록에도 반영된다.
+- 로그인 창에서 회원가입하거나 로그인한다. 고객 계정은 MySQL에 저장된다.
+- 장바구니에 상품을 담고 수량을 변경한다. 장바구니는 브라우저의 Tomcat 세션에 연결된다.
+
+배너의 쿠폰 문구와 하단 일부 링크는 기존 디자인 시안의 요소다.

@@ -1,0 +1,57 @@
+<%@ page contentType="application/json; charset=UTF-8" pageEncoding="UTF-8" session="false" trimDirectiveWhitespaces="true" %>
+<%@ page import="com.google.gson.Gson,com.google.gson.JsonParseException,java.util.Map,java.sql.SQLException,moebox.ProductDao,java.nio.charset.StandardCharsets,java.security.MessageDigest" %>
+<%
+response.setHeader("Cache-Control", "no-store");
+request.setCharacterEncoding("UTF-8");
+Gson json = new Gson();
+ProductDao dao = new ProductDao();
+String method = request.getMethod();
+
+try {
+    if ("GET".equals(method)) {
+        out.print(json.toJson(dao.list()));
+        return;
+    }
+
+    if (!"POST".equals(method) && !"PUT".equals(method) && !"DELETE".equals(method)) {
+        response.setStatus(405);
+        response.setHeader("Allow", "GET, POST, PUT, DELETE");
+        out.print(json.toJson(Map.of("error", "지원하지 않는 요청입니다.")));
+        return;
+    }
+
+    String configuredKey = System.getenv("MOEBOX_ADMIN_KEY");
+    String providedKey = request.getHeader("X-Admin-Key");
+    if (configuredKey == null || configuredKey.isBlank() || providedKey == null
+        || !MessageDigest.isEqual(configuredKey.getBytes(StandardCharsets.UTF_8),
+                                 providedKey.getBytes(StandardCharsets.UTF_8))) {
+        response.setStatus(403);
+        out.print(json.toJson(Map.of("error", "관리자 키를 확인해주세요.")));
+        return;
+    }
+
+    boolean changed;
+    if ("DELETE".equals(method)) {
+        int id = Integer.parseInt(request.getParameter("id"));
+        if (id < 1) throw new IllegalArgumentException();
+        changed = dao.delete(id);
+    } else {
+        ProductDao.Product product = json.fromJson(request.getReader(), ProductDao.Product.class);
+        boolean update = "PUT".equals(method);
+        if (product == null || !product.isValid() || (update && product.id < 1)) {
+            throw new IllegalArgumentException();
+        }
+        changed = dao.save(product, update);
+    }
+
+    response.setStatus(changed ? ("POST".equals(method) ? 201 : 200) : 404);
+    out.print(json.toJson(changed ? Map.of("ok", true) : Map.of("error", "상품을 찾을 수 없어요.")));
+} catch (JsonParseException | IllegalArgumentException error) {
+    response.setStatus(400);
+    out.print(json.toJson(Map.of("error", "상품 정보와 가격을 확인해주세요.")));
+} catch (SQLException error) {
+    application.log("MOEBOX product request failed", error);
+    response.setStatus(500);
+    out.print(json.toJson(Map.of("error", "상품 데이터베이스에 연결할 수 없어요.")));
+}
+%>
