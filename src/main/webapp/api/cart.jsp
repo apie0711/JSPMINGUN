@@ -17,7 +17,7 @@ if (!read && (request.getContentType() == null || !request.getContentType().star
     return;
 }
 try {
-        javax.servlet.http.HttpSession current = request.getSession(!read);
+    javax.servlet.http.HttpSession current = request.getSession(!read);
     if (current == null) {
         out.print("{}");
         return;
@@ -31,6 +31,29 @@ try {
         }
         if (!read) {
             JsonObject input = json.fromJson(request.getReader(), JsonObject.class);
+            if (input.has("action") && "checkout".equals(input.get("action").getAsString())) {
+                if (cart.isEmpty()) {
+                    response.setStatus(409);
+                    out.print(json.toJson(Map.of("error", "장바구니가 비어 있어요.")));
+                    return;
+                }
+                long total = 0;
+                long itemCount = 0;
+                for (ProductDao.Product product : new ProductDao().list()) {
+                    int quantity = cart.getOrDefault(product.id, 0);
+                    total += (long) product.price * quantity;
+                    itemCount += quantity;
+                }
+                long requestedCount = cart.values().stream().mapToLong(Integer::longValue).sum();
+                if (itemCount != requestedCount) {
+                    response.setStatus(409);
+                    out.print(json.toJson(Map.of("error", "판매가 종료된 상품이 있어 결제할 수 없어요.")));
+                    return;
+                }
+                cart.clear();
+                out.print(json.toJson(Map.of("cart", cart, "total", total, "itemCount", itemCount)));
+                return;
+            }
             int id = input.get("id").getAsInt();
             int change = input.get("change").getAsInt();
             if (id < 1 || (change != 1 && change != -1)) throw new IllegalArgumentException();

@@ -37,3 +37,8 @@ body[data-page="best"] #new { min-height: 55vh; }
 @media (min-width: 768px) {
     .product-detail { grid-template-columns: 1fr 1fr; }
 }
+#checkout-button:disabled { opacity: .45; cursor: not-allowed; }
+.checkout-complete { margin: auto; width: min(26rem, calc(100% - 2rem)); padding: 2rem; border-radius: 1rem; background: white; }
+.checkout-complete::backdrop { background: rgb(25 24 32 / 60%); }
+.checkout-complete h2 { font-size: 2rem; margin-bottom: .6rem; }
+.checkout-complete p { margin-top: .4rem; }

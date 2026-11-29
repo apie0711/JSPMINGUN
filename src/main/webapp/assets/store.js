@@ -44,7 +44,14 @@ function announce(message) {
 
 const cartPanel = byId('cart-panel');
 const cartLines = byId('cart-lines');
+const checkoutButton = byId('checkout-button');
 let cartQueue = Promise.resolve();
+let checkoutPending = false;
+let canCheckout = false;
+
+function updateCheckoutButton() {
+  if (checkoutButton) checkoutButton.disabled = checkoutPending || !canCheckout;
+}
 
 function drawCart(cart) {
   if (!cartPanel) {
@@ -80,6 +87,8 @@ function drawCart(cart) {
   byId('cart-count').textContent = count;
   updateCartBadge(count);
   byId('cart-total').textContent = money.format(total) + '원';
+  canCheckout = count > 0;
+  updateCheckoutButton();
 }
 
 function queueCart(body, showMessage = false) {
@@ -100,7 +109,26 @@ document.querySelectorAll('[data-add]').forEach((button) => {
 if (cartPanel) {
   cartLines.addEventListener('click', (event) => {
     const button = event.target.closest('[data-change]');
-    if (button) queueCart({ id: Number(button.dataset.cartId), change: Number(button.dataset.change) });
+    if (button && !checkoutPending) queueCart({ id: Number(button.dataset.cartId), change: Number(button.dataset.change) });
+  });
+  checkoutButton.addEventListener('click', () => {
+    if (checkoutPending || !canCheckout) return;
+    const errorNotice = byId('checkout-error');
+    errorNotice.textContent = '';
+    checkoutPending = true;
+    updateCheckoutButton();
+
+    cartQueue = cartQueue.then(async () => {
+      const result = await request('cart', { method: 'POST', body: { action: 'checkout' } });
+      drawCart(result.cart);
+      byId('checkout-receipt').textContent = '상품 ' + result.itemCount + '개 · ' + money.format(result.total) + '원';
+      byId('checkout-complete').showModal();
+    }).catch((error) => {
+      errorNotice.textContent = error.message;
+    }).finally(() => {
+      checkoutPending = false;
+      updateCheckoutButton();
+    });
   });
   cartQueue = request('products').then((items) => {
     for (const product of items) products.set(product.id, product);
