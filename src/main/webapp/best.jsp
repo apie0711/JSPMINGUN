@@ -58,7 +58,7 @@ if ("new".equals(activePage)) {
     if (!searchTerm.isEmpty()) productsTitle = "검색 결과 · " + searchTerm;
     else if (!categoryName.isEmpty()) productsTitle = categoryName;
 } else if ("best".equals(activePage)) {
-    displayProducts.removeIf(p -> p.id != 3);
+    displayProducts.removeIf(p -> p.id != 3 && !p.best);
     productsTitle = "베스트 상품";
     productsEyebrow = "BEST PICKS";
 } else if ("collection".equals(activePage)) {
@@ -271,6 +271,7 @@ String[][] navLinks = {
         default: break;
     }
     if (Boolean.TRUE.equals(product.newArrival)) badge = "NEW";
+    if (product.best) badge = "BEST";
 %>
                             <article
                                 class="product-card group"

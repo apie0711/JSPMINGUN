@@ -1,6 +1,7 @@
 <%@ page contentType="application/json; charset=UTF-8" pageEncoding="UTF-8" session="false" trimDirectiveWhitespaces="true" %>
 <%@ page import="com.google.gson.Gson,com.google.gson.JsonParseException,java.util.Map,java.sql.SQLException,moebox.ProductDao,java.nio.charset.StandardCharsets,java.security.MessageDigest" %>
 <%@ include file="/WEB-INF/db.jsp" %>
+<%@ page import="com.google.gson.JsonObject" %>
 <%
 response.setHeader("Cache-Control", "no-store");
 request.setCharacterEncoding("UTF-8");
@@ -14,14 +15,23 @@ try {
         return;
     }
 
-    if (!"POST".equals(method) && !"PUT".equals(method) && !"DELETE".equals(method)) {
+    if (!"POST".equals(method)) {
         response.setStatus(405);
-        response.setHeader("Allow", "GET, POST, PUT, DELETE");
+        response.setHeader("Allow", "GET, POST");
         out.print(json.toJson(Map.of("error", "지원하지 않는 요청입니다.")));
         return;
     }
 
     String configuredKey = System.getenv("MOEBOX_ADMIN_KEY");
+    if (configuredKey == null || configuredKey.isBlank()) {
+        String serverBase = System.getProperty("catalina.base");
+        if (serverBase != null) {
+            Path keyFile = Path.of(serverBase, "conf", "moebox-admin.key");
+            if (Files.isRegularFile(keyFile)) {
+                configuredKey = Files.readString(keyFile, StandardCharsets.UTF_8).strip();
+            }
+        }
+    }
     String providedKey = request.getHeader("X-Admin-Key");
     if (configuredKey == null || configuredKey.isBlank() || providedKey == null
         || !MessageDigest.isEqual(configuredKey.getBytes(StandardCharsets.UTF_8),
@@ -31,23 +41,27 @@ try {
         return;
     }
 
+    JsonObject input = json.fromJson(request.getReader(), JsonObject.class);
+    if (input == null) throw new IllegalArgumentException();
+    String action = input.has("action") ? input.get("action").getAsString() : "create";
     boolean changed;
-    if ("DELETE".equals(method)) {
-        int id = Integer.parseInt(request.getParameter("id"));
+    if ("delete".equals(action)) {
+        int id = input.has("id") ? input.get("id").getAsInt() : 0;
         if (id < 1) throw new IllegalArgumentException();
         changed = dao.delete(id);
     } else {
-        ProductDao.Product product = json.fromJson(request.getReader(), ProductDao.Product.class);
-        boolean update = "PUT".equals(method);
+        if (!"create".equals(action) && !"update".equals(action)) throw new IllegalArgumentException();
+        ProductDao.Product product = json.fromJson(input, ProductDao.Product.class);
+        boolean update = "update".equals(action);
         if (product == null || !product.isValid() || (update && product.id < 1)) {
             throw new IllegalArgumentException();
         }
         changed = dao.save(product, update);
     }
 
-    response.setStatus(changed ? ("POST".equals(method) ? 201 : 200) : 404);
+    response.setStatus(changed ? ("create".equals(action) ? 201 : 200) : 404);
     out.print(json.toJson(changed ? Map.of("ok", true) : Map.of("error", "상품을 찾을 수 없어요.")));
-} catch (JsonParseException | IllegalArgumentException error) {
+} catch (JsonParseException | IllegalArgumentException | IllegalStateException | UnsupportedOperationException error) {
     response.setStatus(400);
     out.print(json.toJson(Map.of("error", "상품 정보와 가격을 확인해주세요.")));
 } catch (SQLException error) {

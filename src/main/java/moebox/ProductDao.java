@@ -13,6 +13,7 @@ public class ProductDao {
         public int oldPrice;
         public String pos;
         public Boolean newArrival;
+        public boolean best;
         private String imageFile;
 
         public boolean hasPhoto() {
@@ -54,11 +55,14 @@ public class ProductDao {
             ResultSetMetaData columns = rows.getMetaData();
             int photoColumn = 0;
             int newArrivalColumn = 0;
+            int bestColumn = 0;
             for (int column = 1; column <= columns.getColumnCount(); column++) {
                 if ("image_file".equalsIgnoreCase(columns.getColumnLabel(column))) {
                     photoColumn = column;
                 } else if ("is_new".equalsIgnoreCase(columns.getColumnLabel(column))) {
                     newArrivalColumn = column;
+                } else if ("is_best".equalsIgnoreCase(columns.getColumnLabel(column))) {
+                    bestColumn = column;
                 }
             }
             while (rows.next()) {
@@ -71,6 +75,7 @@ public class ProductDao {
                 product.pos = rows.getString("image_position");
                 product.imageFile = photoColumn == 0 ? null : rows.getString(photoColumn);
                 product.newArrival = newArrivalColumn != 0 && rows.getBoolean(newArrivalColumn);
+                product.best = bestColumn != 0 && rows.getBoolean(bestColumn);
                 products.add(product);
             }
         }

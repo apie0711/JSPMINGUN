@@ -1,5 +1,5 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" trimDirectiveWhitespaces="true" session="false" %>
-<%@ page import="java.util.List,java.util.Locale,java.sql.SQLException,moebox.ProductDao,moebox.ProductDao.Product" %>
+<%@ page import="java.util.Comparator,java.util.HashMap,java.util.HashSet,java.util.List,java.util.Map,java.util.Set,java.sql.SQLException,moebox.ProductDao,moebox.ProductDao.Product" %>
 <%@ include file="/WEB-INF/db.jsp" %>
 <%
 String activePage = "categories";
@@ -12,59 +12,29 @@ private static String escape(String value) {
         .replace(String.valueOf((char) 34), "&quot;").replace("'", "&#39;");
 }
 
-private static String pageParameter(String value, int limit) {
-    String cleaned = value == null ? "" : value.strip();
-    return cleaned.substring(0, Math.min(cleaned.length(), limit));
-}
-
-private static String price(int value) {
-    return String.format(Locale.KOREA, "%,d원", value);
-}
-
-private static String safePosition(String value) {
-    return value != null && value.matches("[0-9]{1,3}% [0-9]{1,3}%") ? value : "50% 50%";
+private static String categoryImage(Product product) {
+    return product == null ? "/assets/neon-heroes.png" : product.imagePath();
 }
 %>
 <%
 response.setHeader("Cache-Control", "no-store");
 String base = escape(request.getContextPath());
-List<Product> products = List.of();
-boolean databaseError = false;
+Map<String, Product> firstProducts = new HashMap<>();
 try {
-    if (List.of("home", "new", "best", "collection", "admin").contains(activePage)) {
-        products = new ProductDao(this::openDatabase).list();
+    List<Product> products = new ProductDao(this::openDatabase).list();
+    products.sort(Comparator.comparingInt((Product product) -> product.id).reversed());
+    Set<String> usedImages = new HashSet<>();
+    for (String kind : List.of("피규어", "아크릴 굿즈", "포토카드", "ALL")) {
+        for (Product product : products) {
+            if (("ALL".equals(kind) || kind.equals(product.kind))
+                    && product.hasPhoto() && usedImages.add(product.imagePath())) {
+                firstProducts.put(kind, product);
+                break;
+            }
+        }
     }
 } catch (SQLException error) {
-    application.log("MOEBOX storefront query failed", error);
-    products = List.of();
-    databaseError = true;
-}
-%>
-<%
-String searchTerm = pageParameter(request.getParameter("q"), 120);
-String categoryName = pageParameter(request.getParameter("category"), 40);
-List<Product> displayProducts = new java.util.ArrayList<>(products);
-String productsTitle = "새로 들어왔어요";
-String productsEyebrow = "JUST DROPPED";
-if ("new".equals(activePage)) {
-    String normalizedQuery = searchTerm.toLowerCase(Locale.ROOT);
-    String selectedCategory = categoryName;
-    displayProducts.removeIf(p -> {
-        boolean matchesCategory = selectedCategory.isEmpty() || selectedCategory.equals(p.kind)
-            || ("패션 · 잡화".equals(selectedCategory) && List.of("키링", "데스크 매트").contains(p.kind));
-        return !matchesCategory || !(p.name + " " + p.kind).toLowerCase(Locale.ROOT).contains(normalizedQuery);
-    });
-    displayProducts.sort(java.util.Comparator.comparingInt((Product p) -> p.id).reversed());
-    if (!searchTerm.isEmpty()) productsTitle = "검색 결과 · " + searchTerm;
-    else if (!categoryName.isEmpty()) productsTitle = categoryName;
-} else if ("best".equals(activePage)) {
-    displayProducts.removeIf(p -> p.id != 3);
-    productsTitle = "베스트 상품";
-    productsEyebrow = "BEST PICKS";
-} else if ("collection".equals(activePage)) {
-    displayProducts.removeIf(p -> p.id != 2);
-    productsTitle = "한정 컬렉션 상품";
-    productsEyebrow = "MOEBOX EXCLUSIVE";
+    application.log("MOEBOX category photos query failed", error);
 }
 %>
 <!doctype html>
@@ -255,9 +225,8 @@ String[][] navLinks = {
                             class="category-card group"
                             href="<%= base %>/new.jsp?category=<%= java.net.URLEncoder.encode("피규어", java.nio.charset.StandardCharsets.UTF_8) %>">
                             <img
-                            src="<%= base %>/assets/neon-heroes.png"
-                            alt=""
-                            style="object-position:17% 21%"/>
+                            src="<%= base %><%= categoryImage(firstProducts.get("피규어")) %>"
+                            alt=""/>
                             <div class="absolute inset-0 bg-gradient-to-t from-[#080910] via-transparent to-white/5">
                             </div>
                             <div class="absolute inset-x-0 bottom-0 flex items-end justify-between p-4 text-left text-white sm:p-6">
@@ -284,9 +253,8 @@ String[][] navLinks = {
                             class="category-card group"
                             href="<%= base %>/new.jsp?category=<%= java.net.URLEncoder.encode("아크릴 굿즈", java.nio.charset.StandardCharsets.UTF_8) %>">
                             <img
-                            src="<%= base %>/assets/neon-heroes.png"
-                            alt=""
-                            style="object-position:46% 48%"/>
+                            src="<%= base %><%= categoryImage(firstProducts.get("아크릴 굿즈")) %>"
+                            alt=""/>
                             <div class="absolute inset-0 bg-gradient-to-t from-[#080910] via-transparent to-white/5">
                             </div>
                             <div class="absolute inset-x-0 bottom-0 flex items-end justify-between p-4 text-left text-white sm:p-6">
@@ -313,9 +281,8 @@ String[][] navLinks = {
                             class="category-card group"
                             href="<%= base %>/new.jsp?category=ALL">
                             <img
-                            src="<%= base %>/assets/neon-heroes.png"
-                            alt=""
-                            style="object-position:78% 25%"/>
+                            src="<%= base %><%= categoryImage(firstProducts.get("ALL")) %>"
+                            alt=""/>
                             <div class="absolute inset-0 bg-gradient-to-t from-[#080910] via-transparent to-white/5">
                             </div>
                             <div class="absolute inset-x-0 bottom-0 flex items-end justify-between p-4 text-left text-white sm:p-6">
@@ -341,9 +308,8 @@ String[][] navLinks = {
                             class="category-card group"
                             href="<%= base %>/new.jsp?category=<%= java.net.URLEncoder.encode("포토카드", java.nio.charset.StandardCharsets.UTF_8) %>">
                             <img
-                            src="<%= base %>/assets/neon-heroes.png"
-                            alt=""
-                            style="object-position:60% 70%"/>
+                            src="<%= base %><%= categoryImage(firstProducts.get("포토카드")) %>"
+                            alt=""/>
                             <div class="absolute inset-0 bg-gradient-to-t from-[#080910] via-transparent to-white/5">
                             </div>
                             <div class="absolute inset-x-0 bottom-0 flex items-end justify-between p-4 text-left text-white sm:p-6">

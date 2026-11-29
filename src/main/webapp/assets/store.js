@@ -408,7 +408,7 @@ function initializeAdmin() {
     adminCancel.hidden = !id;
     adminStatus.textContent = "";
   }
-  function mutateProduct(method, body, id) {
+  function mutateProduct(body) {
     if (adminBusy) return;
     var key = adminForm.elements.key.value.trim();
     if (!key) {
@@ -418,7 +418,7 @@ function initializeAdmin() {
     }
     adminBusy = true;
     adminSave.disabled = true;
-    request("products", { method: method, body: body, key: key, id: id })
+    request("products", { method: "POST", body: body, key: key })
       .then(function () {
         sessionStorage.setItem("moebox-admin-status", "상품 정보를 저장했어요.");
         window.location.hash = "admin";
@@ -435,6 +435,7 @@ function initializeAdmin() {
     var form = Object.fromEntries(new FormData(adminForm));
     var id = Number(form.id);
     var body = {
+      action: id ? "update" : "create",
       id: id,
       name: form.name,
       kind: form.kind,
@@ -442,7 +443,7 @@ function initializeAdmin() {
       oldPrice: Number(form.oldPrice),
       newArrival: form.newArrival === "on",
     };
-    void mutateProduct(id ? "PUT" : "POST", body);
+    void mutateProduct(body);
   });
   adminCancel.addEventListener("click", function () {
     return editProduct(0);
@@ -457,7 +458,7 @@ function initializeAdmin() {
     } else if (
       window.confirm(button.closest("[data-admin-id]").dataset.name + " 상품을 삭제할까요?")
     ) {
-      void mutateProduct("DELETE", undefined, id);
+      void mutateProduct({ action: "delete", id: id });
     }
   });
   if (window.location.hash === "#admin") {
