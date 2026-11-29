@@ -1,6 +1,0 @@
-@media (width <= 640px) {
-  .hero-image {
-    object-position: 62% center;
-    opacity: 0.65;
-  }
-}

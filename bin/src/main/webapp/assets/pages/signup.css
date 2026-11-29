@@ -1,6 +1,0 @@
-.standalone-account {
-  min-height: 57vh;
-  max-width: 960px;
-  margin: 0 auto;
-  padding: clamp(2rem, 7vw, 5rem) 1rem;
-}
