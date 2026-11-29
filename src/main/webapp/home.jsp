@@ -57,6 +57,9 @@ if ("new".equals(activePage)) {
     displayProducts.sort(java.util.Comparator.comparingInt((Product p) -> p.id).reversed());
     if (!searchTerm.isEmpty()) productsTitle = "검색 결과 · " + searchTerm;
     else if (!categoryName.isEmpty()) productsTitle = categoryName;
+} else if ("home".equals(activePage)) {
+    displayProducts.removeIf(p -> !Boolean.TRUE.equals(p.newArrival));
+    displayProducts.sort(java.util.Comparator.comparingInt((Product p) -> p.id).reversed());
 } else if ("best".equals(activePage)) {
     displayProducts.removeIf(p -> p.id != 3);
     productsTitle = "베스트 상품";
@@ -155,7 +158,7 @@ String[][] navLinks = {
                             <a
                                 class="icon-button hidden sm:grid"
                                 href="<%= base %>/login.jsp"
-                                aria-label="내 계정">
+                                aria-label="마이페이지">
                                 <svg
                                 class=""
                                 width="20"
@@ -222,7 +225,7 @@ String[][] navLinks = {
                             <% } %>
                             <a
                                 class="mt-2 rounded-lg bg-[#191820] px-3 py-3 text-left text-white"
-                                href="<%= base %>/login.jsp">내 계정</a>
+                                href="<%= base %>/login.jsp">마이페이지</a>
                         </nav>
                     </div>
                 </header>
@@ -283,7 +286,7 @@ String[][] navLinks = {
                             <p class="eyebrow">SHOP BY CATEGORY</p>
                             <h2>취향대로 골라봐</h2>
                         </div>
-                        <a class="view-all" href="<%= base %>/new.jsp">전체 카테고리 <svg
+                        <a class="view-all" href="<%= base %>/new.jsp?category=ALL">전체 상품 보기 <svg
                             class=""
                             width="16"
                             height="16"
@@ -357,7 +360,7 @@ String[][] navLinks = {
                         </a>
                         <a
                             class="category-card group"
-                            href="<%= base %>/new.jsp?category=<%= java.net.URLEncoder.encode("패션 · 잡화", java.nio.charset.StandardCharsets.UTF_8) %>">
+                            href="<%= base %>/new.jsp?category=ALL">
                             <img
                             src="<%= base %>/assets/neon-heroes.png"
                             alt=""
@@ -366,8 +369,7 @@ String[][] navLinks = {
                             </div>
                             <div class="absolute inset-x-0 bottom-0 flex items-end justify-between p-4 text-left text-white sm:p-6">
                                 <div>
-                                    <p class="text-[9px] font-bold tracking-[.18em] text-white/45 sm:text-[10px]">FASHION</p>
-                                    <h3 class="shop-display mt-1 text-base sm:text-xl">패션 · 잡화</h3>
+                                    <h3 class="shop-display mt-1 text-base sm:text-xl">ALL</h3>
                                 </div>
                                     <span class="grid h-8 w-8 place-items-center rounded-full bg-[#34d399] opacity-0
                                         transition-all duration-300 group-hover:opacity-100">
@@ -444,17 +446,17 @@ String[][] navLinks = {
                                 <%= databaseError ? "상품을 불러오지 못했어요. MySQL 연결을 확인해주세요." : "표시할 상품이 없어요." %>
                             </p>
                             <% for (Product product : displayProducts) {
-    String position = safePosition(product.pos);
+    String position = product.hasPhoto() ? "50% 50%" : safePosition(product.pos);
     String series = product.kind;
     String badge = "";
-    String tone = "from-violet-700/70";
     switch (product.id) {
-        case 1: series = "ORIGINAL SERIES"; badge = "NEW"; break;
-        case 2: series = "MOEBOX EXCLUSIVE"; badge = "ONLY"; tone = "from-fuchsia-700/70"; break;
-        case 3: series = "CYBER PLAYER"; badge = "BEST"; tone = "from-red-700/60"; break;
-        case 4: series = "ORIGINAL SERIES"; tone = "from-indigo-700/60"; break;
+        case 1: series = "ORIGINAL SERIES"; break;
+        case 2: series = "MOEBOX EXCLUSIVE"; badge = "ONLY"; break;
+        case 3: series = "CYBER PLAYER"; badge = "BEST"; break;
+        case 4: series = "ORIGINAL SERIES"; break;
         default: break;
     }
+    if (Boolean.TRUE.equals(product.newArrival)) badge = "NEW";
 %>
                             <article
                                 class="product-card group"
@@ -462,16 +464,14 @@ String[][] navLinks = {
                                 data-kind="<%= escape(product.kind) %>"
                                 data-name="<%= escape(product.name) %>"
                                 data-price="<%= product.price %>"
-                                data-pos="<%= position %>">
+                                data-pos="<%= position %>"
+                                data-image="<%= product.imagePath() %>">
                                 <div class="relative aspect-[4/4.8] overflow-hidden rounded-[18px] bg-[#eeecf5] shadow-[0_12px_35px_rgba(39,32,70,.08)]">
-                                    <div class="absolute inset-0 bg-gradient-to-t <%= tone %> to-transparent opacity-55">
-                                    </div><img
-                                        src="<%= base %>/assets/neon-heroes.png"
+                                    <img
+                                        src="<%= base %><%= product.imagePath() %>"
                                         alt="<%= escape(product.name) %>"
                                         style="object-position:<%= position %>"
-                                        class="h-full w-full object-cover mix-blend-lighten transition duration-700 group-hover:scale-105"/>
-                                    <div class="absolute inset-0 bg-gradient-to-t from-[#0c0d14]/65 via-transparent to-transparent">
-                                    </div>
+                                        class="h-full w-full object-cover transition duration-700 group-hover:scale-105"/>
                                     <a
                                         class="product-photo-link"
                                         href="<%= base %>/product.jsp?id=<%= product.id %>"
@@ -677,7 +677,7 @@ String[][] navLinks = {
                                 <a href="<%= base %>/support.jsp">쇼핑몰 안내</a>
                             </li>
                             <li>
-                                <a href="<%= base %>/login.jsp">내 계정</a>
+                                <a href="<%= base %>/login.jsp">마이페이지</a>
                             </li>
                             <li>
                                 <a href="<%= base %>/admin.jsp">상품 관리</a>

@@ -12,10 +12,20 @@ public class ProductDao {
         public int price;
         public int oldPrice;
         public String pos;
+        public Boolean newArrival;
+        private String imageFile;
+
+        public boolean hasPhoto() {
+            return imageFile != null && imageFile.matches("[a-z0-9-]+\\.webp");
+        }
+
+        public String imagePath() {
+            return hasPhoto() ? "/assets/products/" + imageFile : "/assets/neon-heroes.png";
+        }
 
         public boolean isValid() {
             return name != null && !name.isBlank() && name.length() <= 120
-                && kind != null && List.of("아크릴 굿즈", "키링", "포토카드", "데스크 매트").contains(kind)
+                && kind != null && List.of("피규어", "아크릴 굿즈", "키링", "포토카드", "데스크 매트", "한정판").contains(kind)
                 && price > 0 && (oldPrice == 0 || oldPrice > price);
         }
     }
@@ -39,8 +49,18 @@ public class ProductDao {
         List<Product> products = new ArrayList<>();
         try (Connection connection = connect();
              PreparedStatement statement = connection.prepareStatement(
-                 "SELECT id, name, kind, price, old_price, image_position FROM products ORDER BY id");
+                 "SELECT * FROM products ORDER BY id");
              ResultSet rows = statement.executeQuery()) {
+            ResultSetMetaData columns = rows.getMetaData();
+            int photoColumn = 0;
+            int newArrivalColumn = 0;
+            for (int column = 1; column <= columns.getColumnCount(); column++) {
+                if ("image_file".equalsIgnoreCase(columns.getColumnLabel(column))) {
+                    photoColumn = column;
+                } else if ("is_new".equalsIgnoreCase(columns.getColumnLabel(column))) {
+                    newArrivalColumn = column;
+                }
+            }
             while (rows.next()) {
                 Product product = new Product();
                 product.id = rows.getInt("id");
@@ -49,6 +69,8 @@ public class ProductDao {
                 product.price = rows.getInt("price");
                 product.oldPrice = rows.getInt("old_price");
                 product.pos = rows.getString("image_position");
+                product.imageFile = photoColumn == 0 ? null : rows.getString(photoColumn);
+                product.newArrival = newArrivalColumn != 0 && rows.getBoolean(newArrivalColumn);
                 products.add(product);
             }
         }
@@ -56,16 +78,20 @@ public class ProductDao {
     }
 
     public boolean save(Product product, boolean update) throws SQLException {
+        boolean setNewArrival = product.newArrival != null;
         String sql = update
-            ? "UPDATE products SET name=?, kind=?, price=?, old_price=? WHERE id=?"
-            : "INSERT INTO products (name, kind, price, old_price) VALUES (?, ?, ?, ?)";
+            ? "UPDATE products SET name=?, kind=?, price=?, old_price=?"
+                + (setNewArrival ? ", is_new=?" : "") + " WHERE id=?"
+            : "INSERT INTO products (name, kind, price, old_price"
+                + (setNewArrival ? ", is_new) VALUES (?, ?, ?, ?, ?)" : ") VALUES (?, ?, ?, ?)");
         try (Connection connection = connect();
              PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setString(1, product.name.strip());
             statement.setString(2, product.kind);
             statement.setInt(3, product.price);
             statement.setInt(4, product.oldPrice);
-            if (update) statement.setInt(5, product.id);
+            if (setNewArrival) statement.setBoolean(5, product.newArrival);
+            if (update) statement.setInt(setNewArrival ? 6 : 5, product.id);
             return statement.executeUpdate() > 0;
         }
     }

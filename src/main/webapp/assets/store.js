@@ -35,13 +35,77 @@ function request(resource, options) {
       });
   });
 }
-document.querySelectorAll("[data-like]").forEach(function (button) {
+var favoriteButtons = Array.from(document.querySelectorAll("[data-like]"));
+var favoriteList = byId("favorite-products");
+var favoriteStatus = byId("favorite-status");
+var favoriteQueue = Promise.resolve();
+function setFavoriteButton(button, liked) {
+  button.setAttribute("aria-pressed", String(liked));
+  button.setAttribute("aria-label", liked ? "찜 취소" : "찜하기");
+  button.querySelector("svg")?.setAttribute("fill", liked ? "currentColor" : "none");
+}
+function drawFavorites(result) {
+  var ids = new Set(result.products.map(function (product) { return product.id; }));
+  favoriteButtons.forEach(function (button) {
+    setFavoriteButton(button, ids.has(Number(button.closest("[data-product-id]").dataset.productId)));
+  });
+  if (!favoriteList) return;
+  favoriteList.replaceChildren();
+  favoriteStatus.textContent = ids.size ? "" : "아직 찜한 상품이 없어요.";
+  result.products.forEach(function (product) {
+    var entry = document.createElement("li");
+    var link = document.createElement("a");
+    link.href = context + "/product.jsp?id=" + product.id;
+    link.textContent = product.name;
+    var thumbnail = document.createElement("img");
+    thumbnail.src = context + productPhotoPath(product);
+    thumbnail.alt = "";
+    link.prepend(thumbnail);
+    var remove = document.createElement("button");
+    remove.type = "button";
+    remove.textContent = "찜 취소";
+    remove.setAttribute("aria-label", product.name + " 찜 취소");
+    remove.addEventListener("click", function () {
+      changeFavorite(remove, product.id, false);
+    });
+    entry.append(link, remove);
+    favoriteList.append(entry);
+  });
+}
+function loadFavorites() {
+  favoriteQueue = favoriteQueue.then(function () {
+    return request("favorites").then(drawFavorites);
+  }).catch(function (error) {
+    if (favoriteStatus) favoriteStatus.textContent = error.message;
+  });
+}
+function changeFavorite(button, productId, liked) {
+  button.disabled = true;
+  favoriteQueue = favoriteQueue.then(function () {
+    return request("favorites", {
+      method: "POST",
+      body: { productId: productId, liked: liked === undefined
+        ? button.getAttribute("aria-pressed") !== "true" : liked },
+    }).then(drawFavorites);
+  }).catch(function (error) {
+    if (favoriteStatus) favoriteStatus.textContent = error.message;
+    else announce(error.message);
+  }).finally(function () {
+    button.disabled = false;
+  });
+}
+favoriteButtons.forEach(function (button) {
   button.addEventListener("click", function () {
-    var liked = button.getAttribute("aria-pressed") === "true";
-    button.setAttribute("aria-pressed", String(!liked));
-    button.setAttribute("aria-label", liked ? "찜하기" : "찜 취소");
+    changeFavorite(button, Number(button.closest("[data-product-id]").dataset.productId));
   });
 });
+if (favoriteButtons.length) loadFavorites();
+function productPhotoPath(product) {
+  if (/^[a-z0-9-]+\.webp$/.test(product.imageFile || "")) {
+    return "/assets/products/" + product.imageFile;
+  }
+  return product.image || "/assets/neon-heroes.png";
+}
 var toastTimer;
 function announce(message) {
   var toast = byId("toast");
@@ -80,8 +144,11 @@ function drawCart(cart) {
     total += Number(product.price) * quantity;
     var line = byId("cart-template").content.cloneNode(true);
     var image = line.querySelector("[data-cart-image]");
-    image.src = context + "/assets/neon-heroes.png";
-    image.style.objectPosition = product.pos;
+    var photoPath = productPhotoPath(product);
+    image.src = context + photoPath;
+    image.style.objectPosition = photoPath && photoPath.startsWith("/assets/products/")
+      ? "50% 50%"
+      : product.pos;
     line.querySelector("[data-cart-kind]").textContent = product.kind;
     line.querySelector("[data-cart-name]").textContent = product.name;
     line.querySelector("[data-cart-price]").textContent = money.format(product.price) + "원";
@@ -187,6 +254,8 @@ function initializeAccount() {
     byId("account-signed-in").hidden = !signedIn;
     accountTabs.hidden = signedIn;
     accountForm.hidden = signedIn;
+    if (signedIn) loadFavorites();
+    else if (favoriteList) favoriteList.replaceChildren();
   }
   request("account")
     .then(function (result) {
@@ -265,6 +334,7 @@ function initializeAdmin() {
     form.kind.value = product.kind || "";
     form.price.value = product.price || "";
     form.oldPrice.value = product.oldPrice || "";
+    form.newArrival.checked = product.newArrival === "true";
     adminSave.textContent = id ? "수정 저장" : "상품 등록";
     adminCancel.hidden = !id;
     adminStatus.textContent = "";
@@ -301,6 +371,7 @@ function initializeAdmin() {
       kind: form.kind,
       price: Number(form.price),
       oldPrice: Number(form.oldPrice),
+      newArrival: form.newArrival === "on",
     };
     void mutateProduct(id ? "PUT" : "POST", body);
   });

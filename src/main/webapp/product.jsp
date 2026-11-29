@@ -167,7 +167,7 @@ String[][] navLinks = {
                             <a
                                 class="icon-button hidden sm:grid"
                                 href="<%= base %>/login.jsp"
-                                aria-label="내 계정">
+                                aria-label="마이페이지">
                                 <svg
                                 class=""
                                 width="20"
@@ -234,22 +234,22 @@ String[][] navLinks = {
                             <% } %>
                             <a
                                 class="mt-2 rounded-lg bg-[#191820] px-3 py-3 text-left text-white"
-                                href="<%= base %>/login.jsp">내 계정</a>
+                                href="<%= base %>/login.jsp">마이페이지</a>
                         </nav>
                     </div>
                 </header>
             </div>
             <main id="main-content">
                 <section class="site-info">
-                    <a class="detail-back" href="<%= base %>/new.jsp">← 상품 목록</a>
+                    <a class="detail-back" href="<%= base %>/new.jsp?view=all">← 상품 목록</a>
                     <% if (detail == null) { %>
                     <h1 class="shop-display"><%= databaseError ? "상품을 불러오지 못했어요" : "상품을 찾을 수 없어요" %></h1>
                     <% } else { %>
                     <div class="product-detail" data-product-id="<%= detail.id %>">
                         <img
-                            src="<%= base %>/assets/neon-heroes.png"
+                            src="<%= base %><%= detail.imagePath() %>"
                             alt="<%= escape(detail.name) %>"
-                            style="object-position:<%= safePosition(detail.pos) %>">
+                            style="object-position:<%= detail.hasPhoto() ? "50% 50%" : safePosition(detail.pos) %>">
                         <div>
                             <p class="eyebrow"><%= escape(detail.kind) %></p>
                             <h1 class="shop-display"><%= escape(detail.name) %></h1>
@@ -309,7 +309,7 @@ String[][] navLinks = {
                                 <a href="<%= base %>/support.jsp">쇼핑몰 안내</a>
                             </li>
                             <li>
-                                <a href="<%= base %>/login.jsp">내 계정</a>
+                                <a href="<%= base %>/login.jsp">마이페이지</a>
                             </li>
                             <li>
                                 <a href="<%= base %>/admin.jsp">상품 관리</a>

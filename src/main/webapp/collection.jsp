@@ -62,7 +62,7 @@ if ("new".equals(activePage)) {
     productsTitle = "베스트 상품";
     productsEyebrow = "BEST PICKS";
 } else if ("collection".equals(activePage)) {
-    displayProducts.removeIf(p -> p.id != 2);
+    displayProducts.removeIf(p -> p.id != 2 && !"한정판".equals(p.kind));
     productsTitle = "한정 컬렉션 상품";
     productsEyebrow = "MOEBOX EXCLUSIVE";
 }
@@ -155,7 +155,7 @@ String[][] navLinks = {
                             <a
                                 class="icon-button hidden sm:grid"
                                 href="<%= base %>/login.jsp"
-                                aria-label="내 계정">
+                                aria-label="마이페이지">
                                 <svg
                                 class=""
                                 width="20"
@@ -222,7 +222,7 @@ String[][] navLinks = {
                             <% } %>
                             <a
                                 class="mt-2 rounded-lg bg-[#191820] px-3 py-3 text-left text-white"
-                                href="<%= base %>/login.jsp">내 계정</a>
+                                href="<%= base %>/login.jsp">마이페이지</a>
                         </nav>
                     </div>
                 </header>
@@ -350,17 +350,17 @@ String[][] navLinks = {
                                 <%= databaseError ? "상품을 불러오지 못했어요. MySQL 연결을 확인해주세요." : "표시할 상품이 없어요." %>
                             </p>
                             <% for (Product product : displayProducts) {
-    String position = safePosition(product.pos);
+    String position = product.hasPhoto() ? "50% 50%" : safePosition(product.pos);
     String series = product.kind;
     String badge = "";
-    String tone = "from-violet-700/70";
     switch (product.id) {
-        case 1: series = "ORIGINAL SERIES"; badge = "NEW"; break;
-        case 2: series = "MOEBOX EXCLUSIVE"; badge = "ONLY"; tone = "from-fuchsia-700/70"; break;
-        case 3: series = "CYBER PLAYER"; badge = "BEST"; tone = "from-red-700/60"; break;
-        case 4: series = "ORIGINAL SERIES"; tone = "from-indigo-700/60"; break;
+        case 1: series = "ORIGINAL SERIES"; break;
+        case 2: series = "MOEBOX EXCLUSIVE"; badge = "ONLY"; break;
+        case 3: series = "CYBER PLAYER"; badge = "BEST"; break;
+        case 4: series = "ORIGINAL SERIES"; break;
         default: break;
     }
+    if (Boolean.TRUE.equals(product.newArrival)) badge = "NEW";
 %>
                             <article
                                 class="product-card group"
@@ -368,16 +368,14 @@ String[][] navLinks = {
                                 data-kind="<%= escape(product.kind) %>"
                                 data-name="<%= escape(product.name) %>"
                                 data-price="<%= product.price %>"
-                                data-pos="<%= position %>">
+                                data-pos="<%= position %>"
+                                data-image="<%= product.imagePath() %>">
                                 <div class="relative aspect-[4/4.8] overflow-hidden rounded-[18px] bg-[#eeecf5] shadow-[0_12px_35px_rgba(39,32,70,.08)]">
-                                    <div class="absolute inset-0 bg-gradient-to-t <%= tone %> to-transparent opacity-55">
-                                    </div><img
-                                        src="<%= base %>/assets/neon-heroes.png"
+                                    <img
+                                        src="<%= base %><%= product.imagePath() %>"
                                         alt="<%= escape(product.name) %>"
                                         style="object-position:<%= position %>"
-                                        class="h-full w-full object-cover mix-blend-lighten transition duration-700 group-hover:scale-105"/>
-                                    <div class="absolute inset-0 bg-gradient-to-t from-[#0c0d14]/65 via-transparent to-transparent">
-                                    </div>
+                                        class="h-full w-full object-cover transition duration-700 group-hover:scale-105"/>
                                     <a
                                         class="product-photo-link"
                                         href="<%= base %>/product.jsp?id=<%= product.id %>"
@@ -490,7 +488,7 @@ String[][] navLinks = {
                                 <a href="<%= base %>/support.jsp">쇼핑몰 안내</a>
                             </li>
                             <li>
-                                <a href="<%= base %>/login.jsp">내 계정</a>
+                                <a href="<%= base %>/login.jsp">마이페이지</a>
                             </li>
                             <li>
                                 <a href="<%= base %>/admin.jsp">상품 관리</a>

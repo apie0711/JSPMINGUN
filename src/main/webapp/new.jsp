@@ -44,19 +44,23 @@ try {
 String searchTerm = pageParameter(request.getParameter("q"), 120);
 String categoryName = pageParameter(request.getParameter("category"), 40);
 List<Product> displayProducts = new java.util.ArrayList<>(products);
+boolean allProducts = "all".equals(request.getParameter("view"))
+    || request.getParameter("q") != null || request.getParameter("category") != null;
+String navigationPage = !categoryName.isEmpty() ? "categories" : allProducts ? "" : activePage;
 String productsTitle = "새로 들어왔어요";
 String productsEyebrow = "JUST DROPPED";
 if ("new".equals(activePage)) {
     String normalizedQuery = searchTerm.toLowerCase(Locale.ROOT);
     String selectedCategory = categoryName;
     displayProducts.removeIf(p -> {
-        boolean matchesCategory = selectedCategory.isEmpty() || selectedCategory.equals(p.kind)
-            || ("패션 · 잡화".equals(selectedCategory) && List.of("키링", "데스크 매트").contains(p.kind));
-        return !matchesCategory || !(p.name + " " + p.kind).toLowerCase(Locale.ROOT).contains(normalizedQuery);
+        boolean matchesCategory = selectedCategory.isEmpty() || "ALL".equals(selectedCategory)
+            || selectedCategory.equals(p.kind);
+        return (!allProducts && !Boolean.TRUE.equals(p.newArrival)) || !matchesCategory || !(p.name + " " + p.kind).toLowerCase(Locale.ROOT).contains(normalizedQuery);
     });
     displayProducts.sort(java.util.Comparator.comparingInt((Product p) -> p.id).reversed());
+    if (allProducts) { productsTitle = "전체 상품"; productsEyebrow = "CATALOG"; }
     if (!searchTerm.isEmpty()) productsTitle = "검색 결과 · " + searchTerm;
-    else if (!categoryName.isEmpty()) productsTitle = categoryName;
+    else if (!categoryName.isEmpty() && !"ALL".equals(categoryName)) productsTitle = categoryName;
 } else if ("best".equals(activePage)) {
     displayProducts.removeIf(p -> p.id != 3);
     productsTitle = "베스트 상품";
@@ -72,7 +76,7 @@ if ("new".equals(activePage)) {
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title><%= pageTitle %> | 모에박스</title>
+        <title><%= escape(allProducts ? productsTitle : pageTitle) %> | 모에박스</title>
         <link rel="icon" href="<%= base %>/assets/favicon.png">
         <link rel="stylesheet" href="<%= base %>/assets/store.css">
         <link rel="stylesheet" href="<%= base %>/assets/site.css">
@@ -129,7 +133,7 @@ String[][] navLinks = {
                             <a
                                 class="nav-link"
                                 href="<%= base %>/<%= link[1] %>"
-                                <%= activePage.equals(link[0]) ? "aria-current=\"page\"" : "" %>><%= link[2] %></a>
+                                <%= navigationPage.equals(link[0]) ? "aria-current=\"page\"" : "" %>><%= link[2] %></a>
                             <% } %>
                         </nav>
                         <div class="ml-auto flex items-center gap-1 sm:gap-2">
@@ -155,7 +159,7 @@ String[][] navLinks = {
                             <a
                                 class="icon-button hidden sm:grid"
                                 href="<%= base %>/login.jsp"
-                                aria-label="내 계정">
+                                aria-label="마이페이지">
                                 <svg
                                 class=""
                                 width="20"
@@ -218,11 +222,11 @@ String[][] navLinks = {
                             <a
                                 class="rounded-lg px-3 py-3 hover:bg-black/5"
                                 href="<%= base %>/<%= link[1] %>"
-                                <%= activePage.equals(link[0]) ? "aria-current=\"page\"" : "" %>><%= link[2] %></a>
+                                <%= navigationPage.equals(link[0]) ? "aria-current=\"page\"" : "" %>><%= link[2] %></a>
                             <% } %>
                             <a
                                 class="mt-2 rounded-lg bg-[#191820] px-3 py-3 text-left text-white"
-                                href="<%= base %>/login.jsp">내 계정</a>
+                                href="<%= base %>/login.jsp">마이페이지</a>
                         </nav>
                     </div>
                 </header>
@@ -235,7 +239,7 @@ String[][] navLinks = {
                                 <p class="eyebrow"><%= productsEyebrow %></p>
                                 <h2 id="product-heading"><%= escape(productsTitle) %></h2>
                             </div>
-                            <a class="view-all" href="<%= base %>/new.jsp">신상품 전체보기 <svg
+                            <a class="view-all" href="<%= base %>/new.jsp?view=all">전체 상품 보기 <svg
                                 class=""
                                 width="16"
                                 height="16"
@@ -257,17 +261,17 @@ String[][] navLinks = {
                                 <%= databaseError ? "상품을 불러오지 못했어요. MySQL 연결을 확인해주세요." : "표시할 상품이 없어요." %>
                             </p>
                             <% for (Product product : displayProducts) {
-    String position = safePosition(product.pos);
+    String position = product.hasPhoto() ? "50% 50%" : safePosition(product.pos);
     String series = product.kind;
     String badge = "";
-    String tone = "from-violet-700/70";
     switch (product.id) {
-        case 1: series = "ORIGINAL SERIES"; badge = "NEW"; break;
-        case 2: series = "MOEBOX EXCLUSIVE"; badge = "ONLY"; tone = "from-fuchsia-700/70"; break;
-        case 3: series = "CYBER PLAYER"; badge = "BEST"; tone = "from-red-700/60"; break;
-        case 4: series = "ORIGINAL SERIES"; tone = "from-indigo-700/60"; break;
+        case 1: series = "ORIGINAL SERIES"; break;
+        case 2: series = "MOEBOX EXCLUSIVE"; badge = "ONLY"; break;
+        case 3: series = "CYBER PLAYER"; badge = "BEST"; break;
+        case 4: series = "ORIGINAL SERIES"; break;
         default: break;
     }
+    if (Boolean.TRUE.equals(product.newArrival)) badge = "NEW";
 %>
                             <article
                                 class="product-card group"
@@ -275,16 +279,14 @@ String[][] navLinks = {
                                 data-kind="<%= escape(product.kind) %>"
                                 data-name="<%= escape(product.name) %>"
                                 data-price="<%= product.price %>"
-                                data-pos="<%= position %>">
+                                data-pos="<%= position %>"
+                                data-image="<%= product.imagePath() %>">
                                 <div class="relative aspect-[4/4.8] overflow-hidden rounded-[18px] bg-[#eeecf5] shadow-[0_12px_35px_rgba(39,32,70,.08)]">
-                                    <div class="absolute inset-0 bg-gradient-to-t <%= tone %> to-transparent opacity-55">
-                                    </div><img
-                                        src="<%= base %>/assets/neon-heroes.png"
+                                    <img
+                                        src="<%= base %><%= product.imagePath() %>"
                                         alt="<%= escape(product.name) %>"
                                         style="object-position:<%= position %>"
-                                        class="h-full w-full object-cover mix-blend-lighten transition duration-700 group-hover:scale-105"/>
-                                    <div class="absolute inset-0 bg-gradient-to-t from-[#0c0d14]/65 via-transparent to-transparent">
-                                    </div>
+                                        class="h-full w-full object-cover transition duration-700 group-hover:scale-105"/>
                                     <a
                                         class="product-photo-link"
                                         href="<%= base %>/product.jsp?id=<%= product.id %>"
@@ -397,7 +399,7 @@ String[][] navLinks = {
                                 <a href="<%= base %>/support.jsp">쇼핑몰 안내</a>
                             </li>
                             <li>
-                                <a href="<%= base %>/login.jsp">내 계정</a>
+                                <a href="<%= base %>/login.jsp">마이페이지</a>
                             </li>
                             <li>
                                 <a href="<%= base %>/admin.jsp">상품 관리</a>

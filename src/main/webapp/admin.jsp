@@ -154,7 +154,7 @@ String[][] navLinks = {
                             <a
                                 class="icon-button hidden sm:grid"
                                 href="<%= base %>/login.jsp"
-                                aria-label="내 계정">
+                                aria-label="마이페이지">
                                 <svg
                                 class=""
                                 width="20"
@@ -221,7 +221,7 @@ String[][] navLinks = {
                             <% } %>
                             <a
                                 class="mt-2 rounded-lg bg-[#191820] px-3 py-3 text-left text-white"
-                                href="<%= base %>/login.jsp">내 계정</a>
+                                href="<%= base %>/login.jsp">마이페이지</a>
                         </nav>
                     </div>
                 </header>
@@ -235,13 +235,14 @@ String[][] navLinks = {
                         <label>상품명<input name="name" required maxlength="120" value=""/>
                         </label>
                         <label>카테고리<select name="kind" required>
-                                <option value="" selected="">선택</option><option>아크릴 굿즈</option><option>키링</option><option>포토카드</option><option>데스크 매트</option>
+                                <option value="" selected="">선택</option><option>피규어</option><option>아크릴 굿즈</option><option>키링</option><option>포토카드</option><option>데스크 매트</option><option>한정판</option>
                             </select>
                         </label>
                         <label>판매가<input type="number" name="price" min="1" max="2147483647" required="" value=""/>
                         </label>
                         <label>정가 (선택)<input type="number" name="oldPrice" min="0" max="2147483647" value=""/>
                         </label>
+                        <label><input type="checkbox" name="newArrival"> 신상품으로 표시</label>
                         <div class="admin-actions">
                             <button id="admin-save" class="primary-button">상품 등록</button>
                             <button id="admin-cancel" type="button" hidden>수정 취소</button>
@@ -256,7 +257,8 @@ String[][] navLinks = {
                             data-name="<%= escape(product.name) %>"
                             data-kind="<%= escape(product.kind) %>"
                             data-price="<%= product.price %>"
-                            data-old-price="<%= product.oldPrice %>">
+                            data-old-price="<%= product.oldPrice %>"
+                            data-new-arrival="<%= product.newArrival %>">
                             <span>
                                 <%= escape(product.name) %> · <%= price(product.price) %></span>
                             <div class="admin-actions">
@@ -313,7 +315,7 @@ String[][] navLinks = {
                                 <a href="<%= base %>/support.jsp">쇼핑몰 안내</a>
                             </li>
                             <li>
-                                <a href="<%= base %>/login.jsp">내 계정</a>
+                                <a href="<%= base %>/login.jsp">마이페이지</a>
                             </li>
                             <li>
                                 <a href="<%= base %>/admin.jsp">상품 관리</a>

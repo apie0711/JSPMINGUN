@@ -155,7 +155,7 @@ String[][] navLinks = {
                             <a
                                 class="icon-button hidden sm:grid"
                                 href="<%= base %>/login.jsp"
-                                aria-label="내 계정">
+                                aria-label="마이페이지">
                                 <svg
                                 class=""
                                 width="20"
@@ -222,7 +222,7 @@ String[][] navLinks = {
                             <% } %>
                             <a
                                 class="mt-2 rounded-lg bg-[#191820] px-3 py-3 text-left text-white"
-                                href="<%= base %>/login.jsp">내 계정</a>
+                                href="<%= base %>/login.jsp">마이페이지</a>
                         </nav>
                     </div>
                 </header>
@@ -234,7 +234,7 @@ String[][] navLinks = {
                             <p class="eyebrow">SHOP BY CATEGORY</p>
                             <h2>취향대로 골라봐</h2>
                         </div>
-                        <a class="view-all" href="<%= base %>/new.jsp">전체 카테고리 <svg
+                        <a class="view-all" href="<%= base %>/new.jsp?category=ALL">전체 상품 보기 <svg
                             class=""
                             width="16"
                             height="16"
@@ -308,7 +308,7 @@ String[][] navLinks = {
                         </a>
                         <a
                             class="category-card group"
-                            href="<%= base %>/new.jsp?category=<%= java.net.URLEncoder.encode("패션 · 잡화", java.nio.charset.StandardCharsets.UTF_8) %>">
+                            href="<%= base %>/new.jsp?category=ALL">
                             <img
                             src="<%= base %>/assets/neon-heroes.png"
                             alt=""
@@ -317,8 +317,7 @@ String[][] navLinks = {
                             </div>
                             <div class="absolute inset-x-0 bottom-0 flex items-end justify-between p-4 text-left text-white sm:p-6">
                                 <div>
-                                    <p class="text-[9px] font-bold tracking-[.18em] text-white/45 sm:text-[10px]">FASHION</p>
-                                    <h3 class="shop-display mt-1 text-base sm:text-xl">패션 · 잡화</h3>
+                                    <h3 class="shop-display mt-1 text-base sm:text-xl">ALL</h3>
                                 </div>
                                     <span class="grid h-8 w-8 place-items-center rounded-full bg-[#34d399] opacity-0
                                         transition-all duration-300 group-hover:opacity-100">
@@ -412,7 +411,7 @@ String[][] navLinks = {
                                 <a href="<%= base %>/support.jsp">쇼핑몰 안내</a>
                             </li>
                             <li>
-                                <a href="<%= base %>/login.jsp">내 계정</a>
+                                <a href="<%= base %>/login.jsp">마이페이지</a>
                             </li>
                             <li>
                                 <a href="<%= base %>/admin.jsp">상품 관리</a>

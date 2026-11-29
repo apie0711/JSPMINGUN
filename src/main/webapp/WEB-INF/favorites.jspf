@@ -1,0 +1,5 @@
+<section class="account-favorites" aria-labelledby="favorites-title">
+    <h2 id="favorites-title">찜한 상품</h2>
+    <p id="favorite-status" role="status"></p>
+    <ul id="favorite-products"></ul>
+</section>

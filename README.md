@@ -21,6 +21,15 @@ JSP가 MySQL에서 읽은 상품으로 페이지를 렌더링한다. 검색과 �
 
 ## 시연
 
+상품 사진이 포함된 오리지널 굿즈 6종을 추가하려면 MySQL에서
+`migrations/003-original-goods.sql`을 실행한다. 새 DB에서는 먼저 `schema.sql`을 실행한다.
+도키도키굿즈 참고 상품은 `migrations/004-sakamoto-catalog-sample.sql`로 추가한다.
+이어서 `migrations/005-new-arrivals.sql`을 실행하면 상품 관리에서 신상품 표시를 설정할 수 있다.
+피규어 카탈로그는 `migrations/006-figure-catalog.sql`로 추가한다.
+계정별 찜 목록을 사용하려면 `migrations/007-product-favorites.sql`을 실행한다.
+추가 피규어 두 종과 이누야사 상품명 변경은 `migrations/008-figure-catalog-additions.sql`로 적용한다.
+베타 피규어는 `migrations/009-beta-figure.sql`로 추가한다.
+
 - 화면 하단에서 **상품 관리**를 열고 관리자 키를 입력한다. 상품을 등록·조회·수정·삭제하면 고객용 상품 목록에도 반영된다.
 - 로그인 창에서 회원가입하거나 로그인한다. 고객 계정은 MySQL에 저장된다.
 - 장바구니에 상품을 담고 수량을 변경한다. 장바구니는 브라우저의 Tomcat 세션에 연결된다.
