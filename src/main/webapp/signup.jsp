@@ -76,7 +76,7 @@ if ("new".equals(activePage)) {
         <link rel="icon" href="<%= base %>/assets/favicon.png">
         <link rel="stylesheet" href="<%= base %>/assets/store.css">
         <link rel="stylesheet" href="<%= base %>/assets/site.css">
-        <link rel="stylesheet" href="<%= base %>/assets/pages/signup.css">
+        <link rel="stylesheet" href="<%= base %>/assets/pages/login.css?v=2">
         <link rel="stylesheet" href="<%= base %>/assets/theme.css">
         <script src="<%= base %>/assets/theme.js"></script>
         <script src="<%= base %>/assets/navigation.js" defer></script>
@@ -191,14 +191,14 @@ String[][] navLinks = {
                                 </svg>
                                     <span
                                 id="cart-badge"
-                                hidden
+                                hidden="hidden"
                                 class="absolute right-0.5 top-0.5 grid h-4 min-w-4 place-items-center rounded-full
                                     bg-[#ff5475] px-1 text-[9px] font-black"></span></a>
                         </div>
                     </div>
                     <div
                         id="search-panel"
-                        hidden
+                        hidden="hidden"
                         class="absolute left-0 right-0 top-full border-y border-black/8 bg-white p-4 shadow-xl">
                         <form
                             method="get"
@@ -214,7 +214,7 @@ String[][] navLinks = {
                             <button class="text-xs font-bold text-violet-400">검색</button>
                         </form>
                     </div>
-                    <div id="mobile-menu" hidden class="border-t border-black/8 bg-white px-5 py-5 lg:hidden">
+                    <div id="mobile-menu" hidden="hidden" class="border-t border-black/8 bg-white px-5 py-5 lg:hidden">
                         <nav class="grid gap-1 text-sm font-bold" aria-label="모바일 주 메뉴">
                             <% for (String[] link : navLinks) { %>
                             <a
@@ -231,7 +231,7 @@ String[][] navLinks = {
             </div>
             <main id="main-content">
                 <section id="account" class="standalone-account">
-                    <div class="relative mx-auto w-full max-w-[430px] rounded-2xl border border-black/8 bg-white p-6 text-[#191820] shadow-2xl sm:p-8">
+                    <div id="account-auth" class="relative mx-auto w-full max-w-[430px] rounded-2xl border border-black/8 bg-white p-6 text-[#191820] shadow-2xl sm:p-8">
 
                         <div class="mb-7 flex items-center gap-2 text-lg font-black"> MOEBOX</div>
                         <%
@@ -253,7 +253,7 @@ if (!returnQuery.isEmpty() && returnId != null && returnId.matches("[1-9][0-9]{0
                                 class="auth-tab text-center <%= signupPage ? "active" : "" %>"
                                 href="<%= base %>/signup.jsp<%= returnQuery %>">회원가입</a>
                         </nav>
-                        <form id="account-form" data-action="<%= signupPage ? "signup" : "login" %>" class="mt-6 space-y-3">
+                        <form id="account-form" method="post" data-action="<%= signupPage ? "signup" : "login" %>" class="mt-6 space-y-3">
                             <label class="input-label">이메일<input
                                 type="email"
                                 maxLength="254"
@@ -270,7 +270,10 @@ if (!returnQuery.isEmpty() && returnId != null && returnId.matches("[1-9][0-9]{0
                                 name="password"/>
                             </label>
                             <% if (signupPage) { %>
-                            <label class="input-label">비밀번호 확인<input type="password" name="confirmation" autocomplete="new-password" required>
+                            <label class="input-label">프로필 사진 (선택)
+                                <input id="signup-photo" type="file" accept="image/jpeg,image/png,image/gif">
+                            </label>
+                            <label class="input-label">비밀번호 확인<input type="password" name="confirmation" autocomplete="new-password" required="required">
                             </label>
                             <% } %>
                             <button
@@ -278,15 +281,83 @@ if (!returnQuery.isEmpty() && returnId != null && returnId.matches("[1-9][0-9]{0
                                 class="h-12 w-full rounded-lg bg-violet-600 text-sm font-extrabold text-white
                                     transition hover:bg-violet-500 disabled:opacity-50"><%= signupPage ? "회원가입 완료" : "로그인" %></button>
                         </form>
-                        <div id="account-signed-in" hidden class="space-y-4">
-                            <p id="account-email">
-                            </p>
-                            <%@ include file="/WEB-INF/favorites.jspf" %>
-                            <button type="button" id="account-logout" class="primary-button">로그아웃</button>
+                    </div>
+                    <div id="account-signed-in" class="account-dashboard" hidden="hidden">
+                        <h1 class="account-title shop-display">마이페이지</h1>
+                        <div class="account-layout">
+                            <nav class="account-menu" aria-label="마이페이지 메뉴">
+                                <a href="#orders-title">주문·배송</a>
+                                <a href="#favorites-title">찜한 상품</a>
+                                <a href="#coupon-title">쿠폰 보관함</a>
+                                <a href="#profile-title">내 프로필</a>
+                                <a href="<%= base %>/my-box.jsp">My Box</a>
+                            </nav>
+                            <div class="account-content">
+                                <section class="account-profile" aria-labelledby="profile-title">
+                                    <div class="account-identity">
+                                        <h2 id="profile-title">내 프로필</h2>
+<%
+HttpSession mediaSession = request.getSession(true);
+String mediaToken;
+synchronized (mediaSession) {
+    mediaToken = (String) mediaSession.getAttribute("storeMediaToken");
+    if (mediaToken == null) {
+        mediaToken = java.util.UUID.randomUUID().toString();
+        mediaSession.setAttribute("storeMediaToken", mediaToken);
+    }
+}
+%>
+                                        <img hidden="hidden" width="80" height="80" src="<%= base %>/store-media"
+                                            alt="내 프로필 사진" style="border-radius:50%;object-fit:cover"
+                                            onerror="this.hidden=true" onload="this.hidden=false" id="profile-photo">
+                                        <% if ("updated".equals(request.getParameter("photo"))) { %>
+                                        <p role="status">프로필 사진을 저장했어요.</p>
+                                        <% } else if ("retry".equals(request.getParameter("photo"))) { %>
+                                        <p role="status">회원가입은 완료됐어요. 프로필 수정에서 사진을 다시 올려주세요.</p>
+                                        <% } %>
+                                        <p id="profile-nickname"></p>
+                                        <p id="account-email"></p>
+                                    </div>
+                                    <div class="account-profile-actions">
+                                        <details>
+                                            <summary>프로필 수정</summary>
+                                            <form id="profile-form" class="mt-2 space-y-2">
+                                                <label class="block" for="profile-input">닉네임</label>
+                                                <input id="profile-input" name="nickname" class="w-full rounded-lg border border-black/10 px-3 py-2" minlength="2" maxlength="24" required="required">
+                                                <button class="primary-button" type="submit">저장</button>
+                                            </form>
+                                        <form id="profile-photo-form" method="post" enctype="multipart/form-data" action="<%= base %>/store-media">
+                                            <input type="hidden" name="action" value="profile">
+                                            <input type="hidden" name="token" value="<%= mediaToken %>">
+                                            <label>프로필 사진
+                                                <input type="file" name="photo" accept="image/jpeg,image/png,image/gif" required="required">
+                                            </label>
+                                            <button type="submit" class="primary-button">사진 저장</button>
+                                        </form>
+                                        </details>
+                                        <button type="button" id="account-logout">로그아웃</button>
+                                    </div>
+                                    <p class="account-profile-status" id="profile-status" role="status"></p>
+                                </section>
+                                <section class="account-favorites" aria-labelledby="orders-title">
+                                    <h2 id="orders-title">주문·배송</h2>
+                                    <p id="order-status" role="status"></p>
+                                    <ul id="account-orders"></ul>
+                                </section>
+                                <%@ include file="/WEB-INF/favorites.jspf" %>
+                                <section class="account-favorites" aria-labelledby="coupon-title">
+                                    <h2 id="coupon-title">쿠폰 보관함</h2>
+                                    <div class="account-coupon">
+                                        <p>신규 회원 가입 쿠폰</p>
+                                        <strong>3,000원</strong>
+                                        <small>시연용 쿠폰</small>
+                                    </div>
+                                </section>
+                            </div>
                         </div>
+                    </div>
                         <p id="account-error" role="alert" class="mt-3 text-sm text-red-800">
                         </p>
-                    </div>
                 </section>
             </main>
             <footer class="border-t border-black/5 bg-[#faf9f6] px-5 pb-10 pt-14 lg:px-9">
@@ -323,7 +394,7 @@ if (!returnQuery.isEmpty() && returnId != null && returnId.matches("[1-9][0-9]{0
                                 <a href="<%= base %>/community.jsp">자유게시판</a>
                             </li>
                             <li>
-                                <a href="<%= base %>/community.jsp?kind=review">상품 후기</a>
+                                <a href="<%= base %>/new.jsp?view=all">상품 목록</a>
                             </li>
                         </ul>
                     </nav>
@@ -351,5 +422,6 @@ if (!returnQuery.isEmpty() && returnId != null && returnId.matches("[1-9][0-9]{0
                     pointer-events-none translate-y-4 opacity-0">
             </div>
         </div>
+        <script src="<%= base %>/assets/profile-photo.js" defer></script>
     </body>
 </html>

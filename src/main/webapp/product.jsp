@@ -1,5 +1,5 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" trimDirectiveWhitespaces="true" session="false" %>
-<%@ page import="java.util.List,java.util.Locale,java.sql.SQLException,moebox.ProductDao,moebox.ProductDao.Product" %>
+<%@ page import="java.util.List,java.util.Locale,java.sql.SQLException,java.sql.Connection,java.sql.PreparedStatement,java.sql.ResultSet,java.util.ArrayList,java.util.UUID,javax.servlet.http.HttpSession,moebox.CommunityDao.Post,moebox.ProductDao,moebox.ProductDao.Product" %>
 <%@ include file="/WEB-INF/db.jsp" %>
 <%
 String activePage = "product";
@@ -12,11 +12,6 @@ private static String escape(String value) {
         .replace(String.valueOf((char) 34), "&quot;").replace("'", "&#39;");
 }
 
-private static String pageParameter(String value, int limit) {
-    String cleaned = value == null ? "" : value.strip();
-    return cleaned.substring(0, Math.min(cleaned.length(), limit));
-}
-
 private static String price(int value) {
     return String.format(Locale.KOREA, "%,d원", value);
 }
@@ -27,47 +22,9 @@ private static String safePosition(String value) {
 %>
 <%
 response.setHeader("Cache-Control", "no-store");
+request.setCharacterEncoding("UTF-8");
 String base = escape(request.getContextPath());
-List<Product> products = List.of();
 boolean databaseError = false;
-try {
-    if (List.of("home", "new", "best", "collection", "admin").contains(activePage)) {
-        products = new ProductDao(this::openDatabase).list();
-    }
-} catch (SQLException error) {
-    application.log("MOEBOX storefront query failed", error);
-    products = List.of();
-    databaseError = true;
-}
-%>
-<%
-String searchTerm = pageParameter(request.getParameter("q"), 120);
-String categoryName = pageParameter(request.getParameter("category"), 40);
-List<Product> displayProducts = new java.util.ArrayList<>(products);
-String productsTitle = "새로 들어왔어요";
-String productsEyebrow = "JUST DROPPED";
-if ("new".equals(activePage)) {
-    String normalizedQuery = searchTerm.toLowerCase(Locale.ROOT);
-    String selectedCategory = categoryName;
-    displayProducts.removeIf(p -> {
-        boolean matchesCategory = selectedCategory.isEmpty() || selectedCategory.equals(p.kind)
-            || ("패션 · 잡화".equals(selectedCategory) && List.of("키링", "데스크 매트").contains(p.kind));
-        return !matchesCategory || !(p.name + " " + p.kind).toLowerCase(Locale.ROOT).contains(normalizedQuery);
-    });
-    displayProducts.sort(java.util.Comparator.comparingInt((Product p) -> p.id).reversed());
-    if (!searchTerm.isEmpty()) productsTitle = "검색 결과 · " + searchTerm;
-    else if (!categoryName.isEmpty()) productsTitle = categoryName;
-} else if ("best".equals(activePage)) {
-    displayProducts.removeIf(p -> p.id != 3);
-    productsTitle = "베스트 상품";
-    productsEyebrow = "BEST PICKS";
-} else if ("collection".equals(activePage)) {
-    displayProducts.removeIf(p -> p.id != 2);
-    productsTitle = "한정 컬렉션 상품";
-    productsEyebrow = "MOEBOX EXCLUSIVE";
-}
-%>
-<%
 Product detail = null;
 try {
     int id = Integer.parseInt(request.getParameter("id"));
@@ -78,19 +35,162 @@ try {
     application.log("Product lookup failed", failure);
     databaseError = true;
 }
-if (detail == null) response.setStatus(databaseError ? 500 : 404);
+String selectedTab = request.getParameter("tab");
+if (!"reviews".equals(selectedTab) && !"questions".equals(selectedTab)) {
+    selectedTab = "details";
+}
+HttpSession viewer = request.getSession(false);
+Integer member = viewer == null ? null : (Integer) viewer.getAttribute("userId");
+String questionError = null;
+String question = "";
+List<String> questions = new ArrayList<>();
+String questionToken = "";
+if (detail != null && "questions".equals(selectedTab)) {
+    if (member != null) {
+        synchronized (viewer) {
+            questionToken = (String) viewer.getAttribute("productQuestionToken");
+            if (questionToken == null) {
+                questionToken = UUID.randomUUID().toString();
+                viewer.setAttribute("productQuestionToken", questionToken);
+            }
+        }
+    }
+    boolean submitQuestion = "POST".equals(request.getMethod());
+    if (submitQuestion) {
+        if (member == null || !questionToken.equals(request.getParameter("token"))) {
+            response.sendError(403);
+            return;
+        }
+        question = request.getParameter("question");
+        question = question == null ? "" : question.strip();
+        if (question.isEmpty() || question.length() > 1000) {
+            response.setStatus(400);
+            questionError = "질문을 1~1000자로 입력해주세요.";
+        }
+    }
+    try (Connection connection = openDatabase()) {
+        if (submitQuestion && questionError == null) {
+            try (PreparedStatement insert = connection.prepareStatement(
+                    "INSERT INTO product_questions (product_id, author_id, question) VALUES (?, ?, ?)")) {
+                insert.setInt(1, detail.id);
+                insert.setInt(2, member);
+                insert.setString(3, question);
+                insert.executeUpdate();
+            }
+            response.setStatus(303);
+            response.setHeader("Location", request.getContextPath() + "/product.jsp?id=" + detail.id + "&tab=questions#product-tabs");
+            return;
+        }
+        try (PreparedStatement select = connection.prepareStatement(
+                "SELECT question FROM product_questions WHERE product_id=? ORDER BY id DESC")) {
+            select.setInt(1, detail.id);
+            try (ResultSet rows = select.executeQuery()) {
+                while (rows.next()) {
+                    questions.add(rows.getString("question"));
+                }
+            }
+        }
+    } catch (SQLException failure) {
+        application.log("Product Q&A request failed", failure);
+        questionError = "상품 Q&A를 처리하지 못했어요. 잠시 후 다시 시도해주세요.";
+    }
+} else if ("POST".equals(request.getMethod())) {
+    response.sendError(400);
+    return;
+}
+List<Post> reviews = List.of();
+java.util.Map<Integer, List<Integer>> reviewPhotos = new java.util.HashMap<>();
+boolean reviewError = false;
+if (detail == null) {
+    response.setStatus(databaseError ? 500 : 404);
+} else {
+    pageTitle = detail.name;
+    try {
+        reviews = new ArrayList<>();
+        try (Connection connection = openDatabase();
+             PreparedStatement select = connection.prepareStatement(
+                 "SELECT p.id, p.title, p.body, p.rating, i.id AS image_id FROM community_posts p "
+                 + "LEFT JOIN community_images i ON i.post_id=p.id WHERE p.kind='review' AND p.product_id=? ORDER BY p.id DESC, i.id DESC")) {
+            select.setInt(1, detail.id);
+            try (ResultSet rows = select.executeQuery()) {
+                while (rows.next()) {
+                    Post review = new Post();
+                    review.id = rows.getInt("id");
+                    review.title = rows.getString("title");
+                    review.body = rows.getString("body");
+                    review.rating = rows.getInt("rating");
+                    if (!reviewPhotos.containsKey(review.id)) {
+                        reviewPhotos.put(review.id, new ArrayList<>());
+                        reviews.add(review);
+                    }
+                    int imageId = rows.getInt("image_id");
+                    if (imageId > 0) {
+                        reviewPhotos.get(review.id).add(imageId);
+                    }
+                }
+            }
+        }
+    } catch (SQLException failure) {
+        application.log("Product reviews lookup failed", failure);
+        reviewError = true;
+    }
+}
+String description = "";
+String detailNote = "";
+if (detail != null) {
+    description = java.util.Map.of(
+        "아크릴 굿즈", "책상이나 선반에 전시하기 좋은 아크릴 굿즈예요.",
+        "키링", "열쇠나 가방에 달아 즐길 수 있는 키링이에요.",
+        "포토카드", "바인더에 보관하거나 전시할 수 있는 포토카드예요.",
+        "데스크 매트", "키보드와 마우스를 놓는 책상 위에 펼쳐 쓰는 데스크 매트예요."
+    ).getOrDefault(detail.kind, "모에박스에서 판매하는 굿즈예요.");
+    description = java.util.Map.of(
+        "네온 블레이드 아크릴 스탠드", "네온빛 검을 든 블레이드를 책상 위에 세워보세요. 피규어 옆이나 모니터 아래에 두면 작은 공간에도 캐릭터가 눈에 띄어요.",
+        "루미 코스믹 랜덤 키링", "우주 테마의 루미를 가방에 달고 다닐 수 있는 랜덤 키링이에요. 어떤 디자인을 만나게 될지는 개봉할 때 확인할 수 있어요.",
+        "카이 제로 프레임 포토카드 SET", "카이의 제로 프레임 콘셉트를 담은 포토카드 세트예요. 좋아하는 카드는 투명 홀더에 끼워 책상 위에 전시해 보세요.",
+        "미드나잇 파티 데스크 매트", "한밤의 파티 테마를 책상 위에 펼치는 데스크 매트예요. 키보드와 마우스를 올려두는 자리에 그림이 더해져요."
+    ).getOrDefault(detail.name, description);
+    if (detail.name.contains("사카모토 데이즈") && detail.name.contains("레이서")
+            && detail.name.contains("키링")) {
+        description = "레이서 콘셉트로 꾸민 사카모토 데이즈 캐릭터를 담은 아크릴 키링이에요. 타원형 프레임 안의 캐릭터 일러스트가 포인트라 가방 지퍼나 파우치에 달기 좋아요.";
+    }
+    detailNote = java.util.Map.of(
+        "네온 블레이드 아크릴 스탠드", "부드러운 천으로 가볍게 닦아 관리해 주세요.",
+        "루미 코스믹 랜덤 키링", "랜덤 상품이라 원하는 디자인을 지정해 주문할 수 없어요.",
+        "카이 제로 프레임 포토카드 SET", "모서리가 구겨지지 않도록 슬리브에 넣어 보관해 보세요.",
+        "미드나잇 파티 데스크 매트", "구매 전에 매트를 놓을 자리의 가로와 세로 공간을 확인해 주세요."
+    ).getOrDefault(detail.name, "구성이나 크기가 궁금하면 상품 Q&A에 질문을 남겨주세요.");
+    if (detail.name.contains("랜덤") && detail.name.contains("단품")) {
+        detailNote = "랜덤 단품으로, 개봉하면 어떤 디자인이 들어 있는지 확인할 수 있어요.";
+    }
+}
+%>
+<%
+boolean canReview = false;
+boolean purchaseCheckFailed = false;
+if (detail != null && member != null && "reviews".equals(selectedTab)) {
+    try (Connection connection = openDatabase()) {
+        canReview = moebox.OrderPurchases.contains(connection, member, detail.id);
+    } catch (SQLException failure) {
+        application.log("Review purchase check failed", failure);
+        purchaseCheckFailed = true;
+    }
+}
+double averageRating = reviews.stream().mapToInt(review -> review.rating).average().orElse(0);
+String ratingText = String.format(Locale.KOREA, "%.1f", averageRating);
 %>
 <!doctype html>
 <html lang="ko">
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title><%= pageTitle %> | 모에박스</title>
+        <title><%= escape(pageTitle) %> | 모에박스</title>
         <link rel="icon" href="<%= base %>/assets/favicon.png">
         <link rel="stylesheet" href="<%= base %>/assets/store.css">
         <link rel="stylesheet" href="<%= base %>/assets/site.css">
         <link rel="stylesheet" href="<%= base %>/assets/pages/product.css">
         <link rel="stylesheet" href="<%= base %>/assets/theme.css">
+        <link rel="stylesheet" href="<%= base %>/assets/pages/product-tabs.css">
         <script src="<%= base %>/assets/theme.js"></script>
         <script src="<%= base %>/assets/navigation.js" defer></script>
         <script src="<%= base %>/assets/store.js" defer></script>
@@ -204,14 +304,14 @@ String[][] navLinks = {
                                 </svg>
                                     <span
                                 id="cart-badge"
-                                hidden
+                                hidden="hidden"
                                 class="absolute right-0.5 top-0.5 grid h-4 min-w-4 place-items-center rounded-full
                                     bg-[#ff5475] px-1 text-[9px] font-black"></span></a>
                         </div>
                     </div>
                     <div
                         id="search-panel"
-                        hidden
+                        hidden="hidden"
                         class="absolute left-0 right-0 top-full border-y border-black/8 bg-white p-4 shadow-xl">
                         <form
                             method="get"
@@ -227,7 +327,7 @@ String[][] navLinks = {
                             <button class="text-xs font-bold text-violet-400">검색</button>
                         </form>
                     </div>
-                    <div id="mobile-menu" hidden class="border-t border-black/8 bg-white px-5 py-5 lg:hidden">
+                    <div id="mobile-menu" hidden="hidden" class="border-t border-black/8 bg-white px-5 py-5 lg:hidden">
                         <nav class="grid gap-1 text-sm font-bold" aria-label="모바일 주 메뉴">
                             <% for (String[] link : navLinks) { %>
                             <a
@@ -256,6 +356,16 @@ String[][] navLinks = {
                         <div>
                             <p class="eyebrow"><%= escape(detail.kind) %></p>
                             <h1 class="shop-display"><%= escape(detail.name) %></h1>
+                            <% if (!reviewError) { %>
+                            <a class="product-rating-summary" href="?id=<%= detail.id %>&amp;tab=reviews#product-tabs">
+                                <span aria-hidden="true">★</span>
+                                <% if (reviews.isEmpty()) { %>
+                                첫 후기를 기다리고 있어요
+                                <% } else { %>
+                                <strong><%= ratingText %> / 5</strong> · 후기 <%= reviews.size() %>개
+                                <% } %>
+                            </a>
+                            <% } %>
                             <p class="detail-price price-text">
                                 <strong><%= price(detail.price) %></strong>
                                 <% if (detail.oldPrice > detail.price) { %><del><%= price(detail.oldPrice) %></del><% } %>
@@ -264,6 +374,119 @@ String[][] navLinks = {
                             <a href="<%= base %>/cart.jsp" class="secondary-button">장바구니 보기</a>
                         </div>
                     </div>
+                    <nav id="product-tabs" class="product-tabs" aria-label="상품 정보 메뉴">
+                        <% for (String tab : List.of("details", "reviews", "questions")) { %>
+                        <a href="?id=<%= detail.id %>&amp;tab=<%= tab %>#product-tabs"
+                            <%= selectedTab.equals(tab) ? "aria-current=\"page\"" : "" %>>
+                            <%= "details".equals(tab) ? "상세정보" : "reviews".equals(tab) ? "상품 후기 (" + reviews.size() + ")" : "상품 Q&amp;A" %>
+                        </a>
+                        <% } %>
+                    </nav>
+                    <% if ("details".equals(selectedTab)) { %>
+                    <section class="product-tab-content">
+                            <h2>상품 상세정보</h2>
+                            <p><%= escape(description) %></p>
+                            <dl class="detail-specs">
+                                <dt>상품 번호</dt>
+                                <dd><%= detail.id %></dd>
+                                <dt>카테고리</dt>
+                                <dd><%= escape(detail.kind) %></dd>
+                            </dl>
+                        <p><%= escape(detailNote) %></p>
+                    </section>
+                    <% } else if ("reviews".equals(selectedTab)) { %>
+                    <section class="product-reviews" aria-labelledby="reviews-heading">
+                        <h2 id="reviews-heading">상품 후기</h2>
+                        <% if (canReview) { %>
+<%
+HttpSession mediaSession = request.getSession(true);
+String mediaToken;
+synchronized (mediaSession) {
+    mediaToken = (String) mediaSession.getAttribute("storeMediaToken");
+    if (mediaToken == null) {
+        mediaToken = java.util.UUID.randomUUID().toString();
+        mediaSession.setAttribute("storeMediaToken", mediaToken);
+    }
+}
+%>
+                        <details class="product-review-form">
+                            <summary>후기 쓰기</summary>
+                            <form class="product-question-form" method="post" enctype="multipart/form-data"
+                                action="<%= base %>/store-media">
+                                <input type="hidden" name="action" value="review">
+                                <input type="hidden" name="token" value="<%= mediaToken %>">
+                                <input type="hidden" name="product" value="<%= detail.id %>">
+                                <label>별점
+                                    <select name="rating" required="required">
+                                        <% for (int stars = 5; stars >= 1; stars--) { %>
+                                        <option value="<%= stars %>"><%= stars %> / 5</option>
+                                        <% } %>
+                                    </select>
+                                </label>
+                                <label>제목 <input name="title" maxlength="120" required="required"></label>
+                                <label for="review-content">후기 내용</label>
+                                <textarea id="review-content" name="body" maxlength="4000" rows="5" required="required"></textarea>
+                                <label>사진 (최대 5장, 장당 4MB)
+                                    <input type="file" name="photo" accept="image/jpeg,image/png,image/gif" multiple="multiple">
+                                </label>
+                                <button class="primary-button" type="submit">후기 등록</button>
+                            </form>
+                        </details>
+                        <% } else if (member == null) { %>
+                        <a class="secondary-button" href="<%= base %>/login.jsp">로그인하고 후기 쓰기</a>
+                        <% } else { %>
+                        <p><%= purchaseCheckFailed ? "구매 내역을 확인하지 못했어요." : "이 상품을 구매한 회원만 후기를 작성할 수 있어요." %></p>
+                        <% } %>
+                        <% if (reviewError) { %>
+                        <p>후기를 불러오지 못했어요.</p>
+                        <% } else if (reviews.isEmpty()) { %>
+                        <p>아직 등록된 후기가 없어요.</p>
+                        <% } else { %>
+                        <% for (Post review : reviews) { %>
+                        <article class="product-review-card">
+                            <p class="product-review-stars" aria-label="별점 <%= review.rating %> / 5">
+                                <span aria-hidden="true"><%= "★★★★★".substring(0, review.rating) %><%= "☆☆☆☆☆".substring(review.rating) %></span>
+                            </p>
+                            <h3><%= escape(review.title) %></h3>
+                            <p class="review-body"><%= escape(review.body) %></p>
+                            <div class="product-review-photos">
+                                <% for (int photo : reviewPhotos.get(review.id)) { %>
+                                <a href="<%= base %>/community-image.jsp?id=<%= photo %>">
+                                    <img src="<%= base %>/community-image.jsp?id=<%= photo %>" alt="후기 첨부 사진" loading="lazy">
+                                </a>
+                                <% } %>
+                            </div>
+                        </article>
+                        <% } %>
+                        <% } %>
+                    </section>
+                    <% } else { %>
+                    <section class="product-reviews" aria-labelledby="questions-heading">
+                        <h2 id="questions-heading">상품 Q&amp;A</h2>
+                        <p>구성, 크기 등 이 상품에 대해 궁금한 점을 남겨주세요. 질문은 공개돼요.</p>
+                        <% if (member != null) { %>
+                        <form class="product-question-form" method="post"
+                            action="?id=<%= detail.id %>&amp;tab=questions#product-tabs">
+                            <input type="hidden" name="token" value="<%= escape(questionToken) %>">
+                            <label for="product-question">질문 내용</label>
+                            <textarea id="product-question" name="question" maxlength="1000" rows="4"
+                                required="required"><%= escape(question) %></textarea>
+                            <button type="submit" class="primary-button">질문 등록</button>
+                        </form>
+                        <% } else { %>
+                        <a class="secondary-button"
+                            href="<%= base %>/login.jsp">로그인하고 질문하기</a>
+                        <% } %>
+                        <% if (questionError != null) { %>
+                        <p role="alert"><%= escape(questionError) %></p>
+                        <% } else if (questions.isEmpty()) { %>
+                        <p>아직 등록된 질문이 없어요.</p>
+                        <% } %>
+                        <% for (String item : questions) { %>
+                        <article><p class="review-body"><strong>Q.</strong> <%= escape(item) %></p></article>
+                        <% } %>
+                    </section>
+                    <% } %>
                     <% } %>
                 </section>
             </main>
@@ -301,7 +524,7 @@ String[][] navLinks = {
                                 <a href="<%= base %>/community.jsp">자유게시판</a>
                             </li>
                             <li>
-                                <a href="<%= base %>/community.jsp?kind=review">상품 후기</a>
+                                <a href="<%= base %>/new.jsp?view=all">상품 목록</a>
                             </li>
                         </ul>
                     </nav>

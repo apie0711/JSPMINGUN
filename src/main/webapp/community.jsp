@@ -299,14 +299,14 @@ String[][] navLinks = {
                             </svg>
                                 <span
                             id="cart-badge"
-                            hidden
+                            hidden="hidden"
                             class="absolute right-0.5 top-0.5 grid h-4 min-w-4 place-items-center rounded-full
                                 bg-[#ff5475] px-1 text-[9px] font-black"></span></a>
                     </div>
                 </div>
                 <div
                     id="search-panel"
-                    hidden
+                    hidden="hidden"
                     class="absolute left-0 right-0 top-full border-y border-black/8 bg-white p-4 shadow-xl">
                     <form
                         method="get"
@@ -322,7 +322,7 @@ String[][] navLinks = {
                         <button class="text-xs font-bold text-violet-400">검색</button>
                     </form>
                 </div>
-                <div id="mobile-menu" hidden class="border-t border-black/8 bg-white px-5 py-5 lg:hidden">
+                <div id="mobile-menu" hidden="hidden" class="border-t border-black/8 bg-white px-5 py-5 lg:hidden">
                     <nav class="grid gap-1 text-sm font-bold" aria-label="모바일 주 메뉴">
                         <% for (String[] link : navLinks) { %>
                         <a
@@ -340,7 +340,7 @@ String[][] navLinks = {
         <main class="community-main">
             <nav class="community-tabs" aria-label="커뮤니티 메뉴">
                 <a href="<%= board %>?kind=topic" <%= review ? "" : "aria-current=\"page\"" %>>자유게시판</a>
-                <a href="<%= board %>?kind=review" <%= review ? "aria-current=\"page\"" : "" %>>상품 후기</a>
+
             </nav>
             <main class="community-main">
                 <% if (error != null) { %>
@@ -358,7 +358,7 @@ String[][] navLinks = {
                     <p class="community-meta">상품 · <%= post.productName == null ? "삭제된 상품" : esc(post.productName) %></p>
                     <% } else { %>
                     <label>상품
-                        <select name="product" required>
+                        <select name="product" required="required">
                             <option value="">상품 선택</option>
                             <% for (Product product : products) { %>
                             <option value="<%= product.id %>" <%= number(request.getParameter("product")) == product.id ? "selected" : "" %>><%= esc(product.name) %></option>
@@ -367,7 +367,7 @@ String[][] navLinks = {
                     </label>
                     <% } %>
                     <label>별점
-                        <select name="rating" required>
+                        <select name="rating" required="required">
                             <option value="">별점 선택</option>
                             <% for (int stars = 5; stars >= 1; stars--) { %>
                             <option value="<%= stars %>" <%= (error != null ? number(request.getParameter("rating")) : edit ? post.rating : 0) == stars ? "selected" : "" %>><%= stars %> / 5</option>
@@ -375,14 +375,14 @@ String[][] navLinks = {
                         </select>
                     </label>
                     <% } %>
-                    <label>제목<input name="title" maxlength="120" required value="<%= esc(error != null ? request.getParameter("title") : edit ? post.title : "") %>">
+                    <label>제목<input name="title" maxlength="120" required="required" value="<%= esc(error != null ? request.getParameter("title") : edit ? post.title : "") %>">
                     </label>
-                    <label>내용<textarea name="body" rows="8" maxlength="4000" required><%= esc(error != null ? request.getParameter("body") : edit ? post.body : "") %></textarea>
+                    <label>내용<textarea name="body" rows="8" maxlength="4000" required="required"><%= esc(error != null ? request.getParameter("body") : edit ? post.body : "") %></textarea>
                     </label>
                     <% if (!review) { %>
                         <label>
                             이미지 첨부
-                            <input type="file" name="images" accept="image/jpeg,image/png,image/gif" multiple>
+                            <input type="file" name="images" accept="image/jpeg,image/png,image/gif" multiple="multiple">
                         </label>
                         <p class="community-meta">JPG, PNG, GIF · 한 장당 최대 4MB · 최대 5장. 가장 최근에 추가한 이미지가 먼저 표시돼요.</p>
                         <% if (edit && !imageIds.isEmpty()) { %>
@@ -442,7 +442,7 @@ String[][] navLinks = {
                                     action="<%= board %>?id=<%= id %>&amp;sort=<%= sort %>">
                                     <input type="hidden" name="token" value="<%= esc(token) %>">
                                     <input type="hidden" name="comment" value="<%= comment.id %>">
-                                    <label>댓글 내용<textarea name="body" rows="2" maxlength="600" required><%= esc(comment.body) %></textarea>
+                                    <label>댓글 내용<textarea name="body" rows="2" maxlength="600" required="required"><%= esc(comment.body) %></textarea>
                                     </label>
                                     <button class="primary-button" name="action" value="edit-comment">댓글 저장</button>
                                 </form>
@@ -465,7 +465,7 @@ String[][] navLinks = {
                         method="post"
                         action="<%= board %>?id=<%= id %>&amp;sort=<%= sort %>">
                         <input type="hidden" name="token" value="<%= esc(token) %>">
-                        <label>댓글<textarea name="body" maxlength="600" rows="3" required></textarea>
+                        <label>댓글<textarea name="body" maxlength="600" rows="3" required="required"></textarea>
                         </label>
                         <button class="primary-button" name="action" value="comment">댓글 등록</button>
                     </form>
@@ -556,7 +556,7 @@ String[][] navLinks = {
                                 <a href="<%= base %>/community.jsp">자유게시판</a>
                             </li>
                             <li>
-                                <a href="<%= base %>/community.jsp?kind=review">상품 후기</a>
+
                             </li>
                         </ul>
                     </nav>

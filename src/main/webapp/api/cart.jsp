@@ -64,14 +64,40 @@ try {
                     delivery = delivery.plusDays(1);
                     if (delivery.getDayOfWeek().getValue() < 6) days++;
                 }
-                try (Connection db = openDatabase(); java.sql.PreparedStatement save = db.prepareStatement(
-                        "INSERT INTO demo_orders (user_id, payment_method, total, item_count, delivery_date) VALUES (?, ?, ?, ?, ?)")) {
-                    save.setInt(1, userId);
-                    save.setString(2, method);
-                    save.setLong(3, total);
-                    save.setLong(4, itemCount);
-                    save.setDate(5, java.sql.Date.valueOf(delivery));
-                    save.executeUpdate();
+                try (Connection db = openDatabase()) {
+                    db.setAutoCommit(false);
+                    try (java.sql.PreparedStatement save = db.prepareStatement(
+                             "INSERT INTO demo_orders (user_id, payment_method, total, item_count, delivery_date) "
+                             + "VALUES (?, ?, ?, ?, ?)", java.sql.Statement.RETURN_GENERATED_KEYS);
+                         java.sql.PreparedStatement saveItem = db.prepareStatement(
+                             "INSERT INTO demo_order_items (order_id, product_id, quantity) VALUES (?, ?, ?)")) {
+                        save.setInt(1, userId);
+                        save.setString(2, method);
+                        save.setLong(3, total);
+                        save.setLong(4, itemCount);
+                        save.setDate(5, java.sql.Date.valueOf(delivery));
+                        save.executeUpdate();
+
+                        int orderId;
+                        try (java.sql.ResultSet keys = save.getGeneratedKeys()) {
+                            if (!keys.next()) {
+                                throw new SQLException("Missing order id.");
+                            }
+                            orderId = keys.getInt(1);
+                        }
+
+                        for (Map.Entry<Integer, Integer> item : cart.entrySet()) {
+                            saveItem.setInt(1, orderId);
+                            saveItem.setInt(2, item.getKey());
+                            saveItem.setInt(3, item.getValue());
+                            saveItem.addBatch();
+                        }
+                        saveItem.executeBatch();
+                        db.commit();
+                    } catch (SQLException failure) {
+                        db.rollback();
+                        throw failure;
+                    }
                 }
                 cart.clear();
                 out.print(json.toJson(Map.of("cart", cart, "total", total, "itemCount", itemCount,
