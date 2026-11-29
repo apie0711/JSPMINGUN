@@ -10,7 +10,11 @@ import javax.crypto.spec.PBEKeySpec;
 public class AccountDao {
     private static final int ITERATIONS = 600_000;
     private static final SecureRandom RANDOM = new SecureRandom();
-    private final ProductDao database = new ProductDao();
+    private final ProductDao database;
+
+    public AccountDao(ProductDao.ConnectionFactory connections) {
+        this.database = new ProductDao(connections);
+    }
 
     public int signup(String email, String password) throws SQLException, GeneralSecurityException {
         byte[] salt = new byte[16];

@@ -11,6 +11,7 @@
 <%@ page import="moebox.CommunityDao.Comment" %>
 <%@ page import="moebox.ProductDao" %>
 <%@ page import="moebox.ProductDao.Product" %>
+<%@ include file="/WEB-INF/db.jsp" %>
 <%!
 private static String esc(String s) {
     return s == null ? "" : s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
@@ -83,8 +84,8 @@ String view = request.getParameter("view");
 boolean write = "write".equals(view) && member != null && id == 0;
 boolean edit = "edit".equals(view);
 String error = null;
-CommunityDao dao = new CommunityDao();
-ProductDao productDao = new ProductDao();
+CommunityDao dao = new CommunityDao(this::openDatabase);
+ProductDao productDao = new ProductDao(this::openDatabase);
 Post post = null;
 List<Post> posts = List.of();
 List<Comment> comments = List.of();
@@ -160,7 +161,7 @@ try {
         kind = post.kind;
         if (edit && (member == null || post.author != member)) { response.sendError(403); return; }
         comments = dao.comments(id);
-        imageIds = new CommunityImages().ids(id);
+        imageIds = new CommunityImages(this::openDatabase).ids(id);
     } else if (write && "review".equals(kind)) {
         products = productDao.list();
     } else if (!write) {

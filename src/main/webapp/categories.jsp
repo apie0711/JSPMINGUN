@@ -1,5 +1,6 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" trimDirectiveWhitespaces="true" session="false" %>
 <%@ page import="java.util.List,java.util.Locale,java.sql.SQLException,moebox.ProductDao,moebox.ProductDao.Product" %>
+<%@ include file="/WEB-INF/db.jsp" %>
 <%
 String activePage = "categories";
 String pageTitle = "카테고리";
@@ -31,7 +32,7 @@ List<Product> products = List.of();
 boolean databaseError = false;
 try {
     if (List.of("home", "new", "best", "collection", "admin").contains(activePage)) {
-        products = new ProductDao().list();
+        products = new ProductDao(this::openDatabase).list();
     }
 } catch (SQLException error) {
     application.log("MOEBOX storefront query failed", error);

@@ -1,5 +1,6 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" trimDirectiveWhitespaces="true" session="false" %>
 <%@ page import="java.util.List,java.util.Locale,java.sql.SQLException,moebox.ProductDao,moebox.ProductDao.Product" %>
+<%@ include file="/WEB-INF/db.jsp" %>
 <%
 String activePage = "product";
 String pageTitle = "상품 상세";
@@ -31,7 +32,7 @@ List<Product> products = List.of();
 boolean databaseError = false;
 try {
     if (List.of("home", "new", "best", "collection", "admin").contains(activePage)) {
-        products = new ProductDao().list();
+        products = new ProductDao(this::openDatabase).list();
     }
 } catch (SQLException error) {
     application.log("MOEBOX storefront query failed", error);
@@ -70,7 +71,7 @@ if ("new".equals(activePage)) {
 Product detail = null;
 try {
     int id = Integer.parseInt(request.getParameter("id"));
-    if (id > 0) detail = new ProductDao().list().stream().filter(product -> product.id == id).findFirst().orElse(null);
+    if (id > 0) detail = new ProductDao(this::openDatabase).list().stream().filter(product -> product.id == id).findFirst().orElse(null);
 } catch (NumberFormatException ignored) {
     // Invalid IDs use the same page as missing products.
 } catch (SQLException failure) {

@@ -1,5 +1,6 @@
 <%@ page contentType="application/json; charset=UTF-8" pageEncoding="UTF-8" session="false" trimDirectiveWhitespaces="true" %>
 <%@ page import="com.google.gson.Gson,com.google.gson.JsonObject,com.google.gson.JsonParseException,java.util.Map,java.util.Locale,java.sql.SQLException,java.security.GeneralSecurityException,moebox.AccountDao" %>
+<%@ include file="/WEB-INF/db.jsp" %>
 <%
 response.setHeader("Cache-Control", "no-store");
 request.setCharacterEncoding("UTF-8");
@@ -35,7 +36,7 @@ try {
     String password = input.get("password").getAsString();
     if (email.length() > 254 || !email.matches("[^@\\s]+@[^@\\s]+\\.[^@\\s]+")
         || password.length() < 8 || password.length() > 128) throw new IllegalArgumentException();
-    AccountDao accounts = new AccountDao();
+    AccountDao accounts = new AccountDao(this::openDatabase);
     int userId = "signup".equals(action) ? accounts.signup(email, password) : accounts.login(email, password);
     if (userId == 0) {
         response.setStatus(401);

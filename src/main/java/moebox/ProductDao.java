@@ -20,19 +20,19 @@ public class ProductDao {
         }
     }
 
+    @FunctionalInterface
+    public interface ConnectionFactory {
+        Connection open() throws SQLException;
+    }
+
+    private final ConnectionFactory connections;
+
+    public ProductDao(ConnectionFactory connections) {
+        this.connections = connections;
+    }
+
     Connection connect() throws SQLException {
-        String url = System.getenv("MOEBOX_DB_URL");
-        String user = System.getenv("MOEBOX_DB_USER");
-        String password = System.getenv("MOEBOX_DB_PASSWORD");
-        if (url == null || user == null || password == null) {
-            throw new SQLException("Missing MOEBOX database settings");
-        }
-        try {
-            Class.forName("com.mysql.cj.jdbc.Driver");
-        } catch (ClassNotFoundException error) {
-            throw new SQLException("Missing MySQL driver", error);
-        }
-        return DriverManager.getConnection(url, user, password);
+        return connections.open();
     }
 
     public List<Product> list() throws SQLException {

@@ -5,7 +5,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class CommunityDao {
-    private final ProductDao database = new ProductDao();
+    private final ProductDao database;
+
+    public CommunityDao(ProductDao.ConnectionFactory connections) {
+        this.database = new ProductDao(connections);
+    }
 
     public static class Post {
         public int id, author, productId, rating, comments;

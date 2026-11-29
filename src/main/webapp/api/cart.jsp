@@ -1,5 +1,6 @@
 <%@ page contentType="application/json; charset=UTF-8" pageEncoding="UTF-8" session="false" trimDirectiveWhitespaces="true" %>
 <%@ page import="com.google.gson.Gson,com.google.gson.JsonObject,com.google.gson.JsonParseException,java.util.Map,java.util.HashMap,moebox.ProductDao,java.sql.SQLException" %>
+<%@ include file="/WEB-INF/db.jsp" %>
 <%
 response.setHeader("Cache-Control", "no-store");
 request.setCharacterEncoding("UTF-8");
@@ -39,7 +40,7 @@ try {
                 }
                 long total = 0;
                 long itemCount = 0;
-                for (ProductDao.Product product : new ProductDao().list()) {
+                for (ProductDao.Product product : new ProductDao(this::openDatabase).list()) {
                     int quantity = cart.getOrDefault(product.id, 0);
                     total += (long) product.price * quantity;
                     itemCount += quantity;
@@ -57,7 +58,7 @@ try {
             int id = input.get("id").getAsInt();
             int change = input.get("change").getAsInt();
             if (id < 1 || (change != 1 && change != -1)) throw new IllegalArgumentException();
-            if (change > 0 && !new ProductDao().exists(id)) {
+            if (change > 0 && !new ProductDao(this::openDatabase).exists(id)) {
                 response.setStatus(404);
                 out.print(json.toJson(Map.of("error", "상품을 찾을 수 없어요.")));
                 return;

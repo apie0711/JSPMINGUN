@@ -51,3 +51,7 @@ JSP가 MySQL에서 읽은 상품으로 페이지를 렌더링한다. 검색과 �
 기존 DB에는 `migrations/002-community-images.sql`을 추가로 적용한다.
 자유게시판의 작성·수정 화면에서 JPG, PNG, GIF를 한 장당 최대 4MB, 게시글당 최대 5장까지 첨부할 수 있다.
 최근 추가한 이미지가 1번이다. 인기순은 댓글 수가 많을수록 먼저 표시하며 동률이면 최근 글이 앞선다.
+
+JDBC 연결 코드는 `src/main/webapp/WEB-INF/db.jsp`에 있다.
+`MOEBOX_DB_URL`을 생략하면 `jdbc:mysql://localhost:3306/moebox`를 사용한다.
+MySQL 계정과 비밀번호는 Eclipse의 Tomcat 실행 환경 변수에 설정한다.

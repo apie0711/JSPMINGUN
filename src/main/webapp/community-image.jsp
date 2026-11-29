@@ -1,5 +1,6 @@
 <%@ page pageEncoding="UTF-8" session="false" trimDirectiveWhitespaces="true" %>
 <%@ page import="moebox.CommunityImages,java.sql.SQLException" %>
+<%@ include file="/WEB-INF/db.jsp" %>
 <%
 int id;
 try {
@@ -10,7 +11,7 @@ try {
 }
 CommunityImages.Upload image;
 try {
-    image = id > 0 ? new CommunityImages().find(id) : null;
+    image = id > 0 ? new CommunityImages(this::openDatabase).find(id) : null;
 } catch (SQLException failure) {
     application.log("Could not load community image", failure);
     response.sendError(500);

@@ -1,10 +1,11 @@
 <%@ page contentType="application/json; charset=UTF-8" pageEncoding="UTF-8" session="false" trimDirectiveWhitespaces="true" %>
 <%@ page import="com.google.gson.Gson,com.google.gson.JsonParseException,java.util.Map,java.sql.SQLException,moebox.ProductDao,java.nio.charset.StandardCharsets,java.security.MessageDigest" %>
+<%@ include file="/WEB-INF/db.jsp" %>
 <%
 response.setHeader("Cache-Control", "no-store");
 request.setCharacterEncoding("UTF-8");
 Gson json = new Gson();
-ProductDao dao = new ProductDao();
+ProductDao dao = new ProductDao(this::openDatabase);
 String method = request.getMethod();
 
 try {

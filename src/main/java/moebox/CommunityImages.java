@@ -12,6 +12,12 @@ import javax.imageio.ImageReader;
 import javax.imageio.stream.ImageInputStream;
 
 public class CommunityImages {
+    private final ProductDao database;
+
+    public CommunityImages(ProductDao.ConnectionFactory connections) {
+        this.database = new ProductDao(connections);
+    }
+
     public static final int MAX_FILES = 5;
     private static final int MAX_BYTES = 4 * 1024 * 1024;
 
@@ -88,7 +94,7 @@ public class CommunityImages {
 
     public List<Integer> ids(int postId) throws SQLException {
         List<Integer> ids = new ArrayList<>();
-        try (Connection connection = new ProductDao().connect();
+        try (Connection connection = database.connect();
              PreparedStatement statement = connection.prepareStatement(
                  "SELECT id FROM community_images WHERE post_id=? ORDER BY id DESC")) {
             statement.setInt(1, postId);
@@ -100,7 +106,7 @@ public class CommunityImages {
     }
 
     public Upload find(int id) throws SQLException {
-        try (Connection connection = new ProductDao().connect();
+        try (Connection connection = database.connect();
              PreparedStatement statement = connection.prepareStatement(
                  "SELECT media_type, image_data FROM community_images WHERE id=?")) {
             statement.setInt(1, id);
