@@ -26,3 +26,16 @@ JSP가 MySQL에서 읽은 상품으로 페이지를 렌더링한다. 검색과 �
 - 장바구니에 상품을 담고 수량을 변경한다. 장바구니는 브라우저의 Tomcat 세션에 연결된다.
 
 배너의 쿠폰 문구와 하단 일부 링크는 기존 디자인 시안의 요소다.
+
+
+## 커뮤니티
+
+기존 모에박스 DB를 사용한다면 MySQL에서 `migrations/001-community.sql`을 실행한다. 새 DB에서는 `schema.sql`이 커뮤니티 테이블도 만든다.
+
+쇼핑몰 메뉴의 **커뮤니티**에서 자유게시판과 상품 후기를 볼 수 있다. 로그인하면 글, 상품별 별점 후기, 댓글을 등록할 수 있다. 수정과 삭제는 작성자에게만 표시된다.
+
+### JSP 화면 파일
+
+- `index.jsp`와 `community.jsp`는 접속 주소와 전체 페이지 구성을 담당한다.
+- `src/main/webapp/WEB-INF/views/store/`에는 배너, 상품, 관리자, 계정, 장바구니 등의 화면이 나뉘어 있다.
+- `src/main/webapp/WEB-INF/views/community/`에는 목록(`post-list.jspf`), 상세(`post-detail.jspf`), 작성·수정(`post-form.jspf`), 댓글(`comments.jspf`)이 분리되어 있다. 요청 처리 코드는 `request.jspf`에 있다.

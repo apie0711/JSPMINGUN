@@ -1,0 +1,38 @@
+<%@ page pageEncoding="UTF-8" %>
+        <section class="community-comments" aria-labelledby="comments">
+            <h2 id="comments" class="shop-display">댓글 <%= comments.size() %></h2>
+            <% if (comments.isEmpty()) { %><p class="community-meta">아직 댓글이 없어요.</p><% } %>
+            <% for (Comment comment : comments) { %>
+                <article class="community-comment">
+                    <p class="community-meta">회원 <%= comment.author %> · <time><%= comment.createdAt.toLocalDateTime().toLocalDate() %></time></p>
+                    <p class="community-body"><%= esc(comment.body) %></p>
+                    <% if (member != null && comment.author == member) { %>
+                        <div class="community-actions">
+                            <details>
+                                <summary>수정</summary>
+                                <form class="community-form" method="post" action="<%= board %>?id=<%= id %>">
+                                    <input type="hidden" name="token" value="<%= esc(token) %>">
+                                    <input type="hidden" name="comment" value="<%= comment.id %>">
+                                    <label>댓글 내용<textarea name="body" rows="2" maxlength="600" required><%= esc(comment.body) %></textarea></label>
+                                    <button class="primary-button" name="action" value="edit-comment">댓글 저장</button>
+                                </form>
+                            </details>
+                            <form method="post" action="<%= board %>?id=<%= id %>" onsubmit="return confirm('댓글을 삭제할까요?')">
+                                <input type="hidden" name="token" value="<%= esc(token) %>">
+                                <input type="hidden" name="comment" value="<%= comment.id %>">
+                                <button name="action" value="delete-comment">삭제</button>
+                            </form>
+                        </div>
+                    <% } %>
+                </article>
+            <% } %>
+            <% if (member != null) { %>
+                <form class="community-form" method="post" action="<%= board %>?id=<%= id %>">
+                    <input type="hidden" name="token" value="<%= esc(token) %>">
+                    <label>댓글<textarea name="body" maxlength="600" rows="3" required></textarea></label>
+                    <button class="primary-button" name="action" value="comment">댓글 등록</button>
+                </form>
+            <% } else { %>
+                <a class="community-login" href="<%= base %>/?return=community&amp;id=<%= id %>#login">로그인하고 댓글 쓰기</a>
+            <% } %>
+        </section>

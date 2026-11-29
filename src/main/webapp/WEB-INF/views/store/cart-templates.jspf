@@ -1,0 +1,11 @@
+<%@ page pageEncoding="UTF-8" %>
+<template id="cart-template"><div class="flex gap-4"><div class="h-24 w-20 shrink-0 overflow-hidden rounded-lg bg-[#1c1d29]"><img data-cart-image alt="" class="h-full w-full object-cover"/></div><div class="min-w-0 flex-1"><p data-cart-kind class="truncate text-xs text-black/45"></p><h3 data-cart-name class="mt-1 truncate text-sm font-semibold"></h3><p data-cart-price class="price-text mt-2 text-sm font-bold"></p><div class="mt-2 flex h-7 w-fit items-center rounded-md border border-black/10"><button data-change="-1" aria-label="수량 줄이기" class="grid h-full w-8 place-items-center text-black/50 hover:text-black"><svg class="" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12h12"></path></svg></button><span data-cart-quantity class="w-7 text-center text-xs font-bold">0</span><button data-change="1" aria-label="수량 늘리기" class="grid h-full w-8 place-items-center text-black/50 hover:text-black"><svg class="" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12h12"></path><path d="M12 6v12"></path></svg></button></div></div></div></template>
+<template id="empty-cart-template">
+  <div class="grid h-full place-items-center text-center">
+    <div>
+      <svg class="mx-auto text-black/20" width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 13H6L5 8Z"></path><path d="M9 10V6a3 3 0 0 1 6 0v4"></path></svg>
+      <p class="mt-4 text-sm font-bold">장바구니가 비어 있어요</p>
+      <p class="mt-2 text-xs text-black/35">마음에 드는 굿즈를 담아보세요.</p>
+    </div>
+  </div>
+</template>

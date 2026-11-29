@@ -1,0 +1,31 @@
+<%@ page pageEncoding="UTF-8" %>
+        <h1 class="shop-display"><%= edit ? "글 수정" : review ? "후기 쓰기" : "글 쓰기" %></h1>
+        <form class="community-form" method="post" action="<%= board %>?kind=<%= kind %>&amp;view=<%= edit ? "edit&amp;id=" + id : "write" %>">
+            <input type="hidden" name="token" value="<%= esc(token) %>">
+            <input type="hidden" name="action" value="<%= edit ? "edit" : "create" %>">
+            <% if (review) { %>
+                <% if (edit) { %>
+                    <p class="community-meta">상품 · <%= post.productName == null ? "삭제된 상품" : esc(post.productName) %></p>
+                <% } else { %>
+                    <label>상품
+                        <select name="product" required>
+                            <option value="">상품 선택</option>
+                            <% for (Product product : products) { %>
+                                <option value="<%= product.id %>" <%= number(request.getParameter("product")) == product.id ? "selected" : "" %>><%= esc(product.name) %></option>
+                            <% } %>
+                        </select>
+                    </label>
+                <% } %>
+                <label>별점
+                    <select name="rating" required>
+                        <option value="">별점 선택</option>
+                        <% for (int stars = 5; stars >= 1; stars--) { %>
+                            <option value="<%= stars %>" <%= (error != null ? number(request.getParameter("rating")) : edit ? post.rating : 0) == stars ? "selected" : "" %>><%= stars %> / 5</option>
+                        <% } %>
+                    </select>
+                </label>
+            <% } %>
+            <label>제목<input name="title" maxlength="120" required value="<%= esc(error != null ? request.getParameter("title") : edit ? post.title : "") %>"></label>
+            <label>내용<textarea name="body" rows="8" maxlength="4000" required><%= esc(error != null ? request.getParameter("body") : edit ? post.body : "") %></textarea></label>
+            <button class="primary-button">저장</button>
+        </form>

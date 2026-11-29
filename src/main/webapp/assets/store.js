@@ -245,6 +245,7 @@ accountForm.addEventListener('submit', async (event) => {
     const result = await request('account', { method: 'POST', body: { action, email, password } });
     showAccountEmail(result.email);
     accountForm.reset();
+    if (resumeCommunity()) return;
     closeAccount();
     announce(action === 'signup' ? '가입을 완료했어요' : '로그인했어요');
   } catch (error) {
@@ -342,4 +343,17 @@ if (window.location.hash === '#admin') {
   admin.open = true;
   adminStatus.textContent = sessionStorage.getItem('moebox-admin-status') || '';
   sessionStorage.removeItem('moebox-admin-status');
+}
+
+function resumeCommunity() {
+  const query = new URLSearchParams(location.search);
+  if (query.get('return') !== 'community') return false;
+  const id = query.get('id');
+  const kind = query.get('kind') === 'review' ? 'review' : 'topic';
+  location.assign(context + '/community.jsp?' + (id && /^[1-9][0-9]*$/.test(id) ? 'id=' + id : 'kind=' + kind));
+  return true;
+}
+
+if (location.hash === '#login') {
+  document.querySelector('header button[data-open-account]').click();
 }

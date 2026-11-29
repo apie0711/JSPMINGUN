@@ -1,0 +1,36 @@
+<%@ page pageEncoding="UTF-8" %>
+<section id="exclusive" class="mx-auto max-w-[1440px] px-5 py-20 lg:px-9 lg:py-28">
+<div class="relative min-h-[430px] overflow-hidden rounded-2xl border border-white/10 bg-[#171225]"><img src="<%= base %>/assets/neon-heroes.png" alt="모에박스 한정 컬렉션" class="absolute inset-0 h-full w-full object-cover object-[70%_40%] opacity-80"/>
+<div class="absolute inset-0 bg-[linear-gradient(90deg,#151021_0%,rgba(21,16,33,.92)_35%,rgba(21,16,33,.08)_78%)]">
+</div>
+<div class="relative flex min-h-[430px] max-w-xl flex-col justify-center px-7 py-12 text-white sm:px-14">
+<p class="eyebrow">MOEBOX EXCLUSIVE</p>
+<h2 class="shop-display mt-3 text-4xl leading-tight sm:text-5xl">오직 여기서만,<br/>한정 드롭 컬렉션</h2>
+<p class="mt-5 max-w-sm text-sm leading-6 text-white/55">매달 새로운 오리지널 아트워크와 굿즈를 공개합니다. 품절 후에는 다시 만날 수 없어요.</p>
+<button class="primary-button mt-8 w-fit" data-category="키링">컬렉션 만나보기 <svg class="" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="m14 7 5 5-5 5"></path></svg>
+</button>
+</div>
+</div>
+</section>
+<section class="border-t border-black/5 bg-[#f4f1ea]">
+<div class="mx-auto grid max-w-[1200px] grid-cols-1 divide-y divide-black/8 px-5 py-6 sm:grid-cols-3 sm:divide-x sm:divide-y-0 lg:px-9">
+<div class="flex items-center gap-4 px-4 py-6 sm:justify-center"><svg class="text-violet-400" width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h11v10H3z"></path><path d="M14 10h4l3 3v3h-7z"></path><circle cx="7" cy="18" r="2"></circle><circle cx="17" cy="18" r="2"></circle></svg>
+<div>
+<p class="text-sm font-bold">빠르고 안전한 배송</p>
+<p class="mt-1 text-xs text-black/38">5만원 이상 구매 시 무료배송</p>
+</div>
+</div>
+<div class="flex items-center gap-4 px-4 py-6 sm:justify-center"><svg class="text-violet-400" width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v5c0 4.7 2.8 8.2 7 10 4.2-1.8 7-5.3 7-10V6l-7-3Z"></path><path d="m9 12 2 2 4-4"></path></svg>
+<div>
+<p class="text-sm font-bold">정품만 취급</p>
+<p class="mt-1 text-xs text-black/38">공식 라이선스 상품 100%</p>
+</div>
+</div>
+<div class="flex items-center gap-4 px-4 py-6 sm:justify-center"><svg class="text-violet-400" width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5"></path><path d="M4 17v-5h5"></path><path d="M18.5 12A7 7 0 0 0 6 7.5L4 10M5.5 12A7 7 0 0 0 18 16.5l2-2.5"></path></svg>
+<div>
+<p class="text-sm font-bold">간편한 교환·반품</p>
+<p class="mt-1 text-xs text-black/38">수령 후 7일 이내 접수 가능</p>
+</div>
+</div>
+</div>
+</section>

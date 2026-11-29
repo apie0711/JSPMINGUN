@@ -1,0 +1,59 @@
+<%@ page pageEncoding="UTF-8" %>
+<footer class="border-t border-black/5 bg-[#faf9f6] px-5 pb-10 pt-14 lg:px-9">
+<div class="mx-auto grid max-w-[1440px] gap-10 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
+<div>
+<div class="flex items-center gap-2 text-lg font-black"><span class="h-6 w-6 rotate-45 rounded-[7px] bg-gradient-to-br from-violet-500 to-[#ff4f7b]"></span><span>MOEBOX</span>
+</div>
+<p class="mt-5 max-w-xs text-xs leading-6 text-black/38">게임과 애니메이션을 사랑하는 사람들을 위한<br/>컬렉터블 라이프스타일 스토어.</p>
+<div class="mt-5 flex gap-2">
+<button class="social-button" aria-label="인스타그램"><svg class="" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><path d="M17.5 6.5h.01"></path></svg>
+</button>
+<button class="social-button" aria-label="유튜브"><svg class="" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12c0 3.3-.4 5.3-1 6-.7.6-3.4 1-8 1s-7.3-.4-8-1c-.6-.7-1-2.7-1-6s.4-5.3 1-6c.7-.6 3.4-1 8-1s7.3.4 8 1c.6.7 1 2.7 1 6Z"></path><path d="m10 9 5 3-5 3Z"></path></svg>
+</button>
+</div>
+</div>
+<div>
+<p class="text-[11px] font-black tracking-[.16em]">SHOP</p>
+<ul class="mt-5 space-y-3 text-xs text-black/40">
+<li><a href="#" class="hover:text-black">신상품</a>
+</li>
+<li><a href="#" class="hover:text-black">베스트</a>
+</li>
+<li><a href="#" class="hover:text-black">한정판</a>
+</li>
+<li><a href="#" class="hover:text-black">예약상품</a>
+</li>
+</ul>
+</div>
+<div>
+<p class="text-[11px] font-black tracking-[.16em]">SUPPORT</p>
+<ul class="mt-5 space-y-3 text-xs text-black/40">
+<li><a href="#" class="hover:text-black">공지사항</a>
+</li>
+<li><a href="#" class="hover:text-black">자주 묻는 질문</a>
+</li>
+<li><a href="#" class="hover:text-black">배송·교환 안내</a>
+</li>
+<li><a href="#" class="hover:text-black">1:1 문의</a>
+</li>
+</ul>
+</div>
+<div>
+<p class="text-[11px] font-black tracking-[.16em]">ABOUT</p>
+<ul class="mt-5 space-y-3 text-xs text-black/40">
+<li><a href="#" class="hover:text-black">브랜드 스토리</a>
+</li>
+<li><a href="#" class="hover:text-black">입점 문의</a>
+</li>
+<li><a href="#" class="hover:text-black">이용약관</a>
+</li>
+<li><a href="#" class="hover:text-black">개인정보처리방침</a>
+</li>
+</ul>
+</div>
+</div>
+<div class="mx-auto mt-14 flex max-w-[1440px] flex-col gap-3 border-t border-black/7 pt-6 text-[10px] leading-5 text-black/30 sm:flex-row sm:items-center sm:justify-between">
+<p>© 2025 MOEBOX. ALL RIGHTS RESERVED.</p>
+<p>상호명 모에박스 · 대표 김모에 · 사업자등록번호 000-00-00000</p>
+</div>
+</footer>

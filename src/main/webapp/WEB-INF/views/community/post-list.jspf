@@ -1,0 +1,27 @@
+<%@ page pageEncoding="UTF-8" %>
+        <div class="community-heading">
+            <h1 class="shop-display"><%= heading %></h1>
+            <% if (member != null) { %>
+                <a class="primary-button" href="<%= board %>?kind=<%= kind %>&amp;view=write"><%= review ? "후기 쓰기" : "글 쓰기" %></a>
+            <% } else { %>
+                <a class="primary-button" href="<%= base %>/?return=community&amp;kind=<%= kind %>#login">로그인하고 글 쓰기</a>
+            <% } %>
+        </div>
+        <% if (posts.isEmpty()) { %>
+            <p class="community-card community-meta"><%= review ? "아직 등록된 상품 후기가 없어요." : "아직 등록된 게시글이 없어요." %></p>
+        <% } %>
+        <ul class="community-list">
+            <% for (int i = 0; i < Math.min(20, posts.size()); i++) {
+                Post item = posts.get(i);
+            %>
+                <li><a href="<%= board %>?id=<%= item.id %>">
+                    <% if (review) { %><span class="community-rating">★ <%= item.rating %> / 5 · <%= item.productName == null ? "삭제된 상품" : esc(item.productName) %></span><% } %>
+                    <strong><%= esc(item.title) %></strong>
+                    <span class="community-meta">회원 <%= item.author %> · <%= item.createdAt.toLocalDateTime().toLocalDate() %> · 댓글 <%= item.comments %></span>
+                </a></li>
+            <% } %>
+        </ul>
+        <nav class="community-actions" aria-label="페이지">
+            <% if (pageNumber > 1) { %><a href="?kind=<%= kind %>&amp;p=<%= pageNumber - 1 %>">이전</a><% } %>
+            <% if (posts.size() > 20 && pageNumber < 100000) { %><a href="?kind=<%= kind %>&amp;p=<%= pageNumber + 1 %>">다음</a><% } %>
+        </nav>

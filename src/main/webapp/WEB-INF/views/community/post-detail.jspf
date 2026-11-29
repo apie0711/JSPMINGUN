@@ -1,0 +1,18 @@
+<%@ page pageEncoding="UTF-8" %>
+        <article class="community-card">
+            <% if (review) { %>
+                <p class="community-rating">★ <%= post.rating %> / 5 · <%= post.productName == null ? "삭제된 상품" : esc(post.productName) %></p>
+            <% } %>
+            <h1 class="shop-display"><%= esc(post.title) %></h1>
+            <p class="community-meta">회원 <%= post.author %> · <time><%= post.createdAt.toLocalDateTime().toLocalDate() %></time></p>
+            <p class="community-body"><%= esc(post.body) %></p>
+            <% if (member != null && post.author == member) { %>
+                <div class="community-actions">
+                    <a href="<%= board %>?id=<%= id %>&amp;view=edit">수정</a>
+                    <form method="post" action="<%= board %>?id=<%= id %>" onsubmit="return confirm('글과 댓글을 삭제할까요?')">
+                        <input type="hidden" name="token" value="<%= esc(token) %>">
+                        <button name="action" value="delete">삭제</button>
+                    </form>
+                </div>
+            <% } %>
+        </article>

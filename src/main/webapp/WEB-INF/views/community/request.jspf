@@ -1,0 +1,128 @@
+<%@ page pageEncoding="UTF-8" %>
+<%!
+private static String esc(String s) {
+    return s == null ? "" : s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+        .replace(String.valueOf((char) 34), "&quot;").replace("'", "&#39;");
+}
+private static int number(String s) {
+    try { return Math.max(0, Integer.parseInt(s)); }
+    catch (NumberFormatException e) { return 0; }
+}
+private static String required(String value, int limit) {
+    if (value == null || value.isBlank() || value.strip().length() > limit) {
+        throw new IllegalArgumentException("입력 내용을 확인해주세요. 제목은 120자, 글은 4,000자, 댓글은 600자까지 쓸 수 있어요.");
+    }
+    return value.strip();
+}
+private static int rating(String value) {
+    int parsed = number(value);
+    if (parsed < 1 || parsed > 5) throw new IllegalArgumentException("별점을 선택해주세요.");
+    return parsed;
+}
+%>
+<%
+request.setCharacterEncoding("UTF-8");
+response.setHeader("Cache-Control", "no-store");
+String base = request.getContextPath();
+String board = base + "/community.jsp";
+Integer member = (Integer) session.getAttribute("userId");
+String token = (String) session.getAttribute("communityToken");
+if (token == null) {
+    token = UUID.randomUUID().toString();
+    session.setAttribute("communityToken", token);
+}
+String kind = "review".equals(request.getParameter("kind")) ? "review" : "topic";
+int id = number(request.getParameter("id"));
+int pageNumber = Math.max(1, Math.min(100000, number(request.getParameter("p"))));
+String view = request.getParameter("view");
+boolean write = "write".equals(view) && member != null && id == 0;
+boolean edit = "edit".equals(view);
+String error = null;
+CommunityDao dao = new CommunityDao();
+ProductDao productDao = new ProductDao();
+Post post = null;
+List<Post> posts = List.of();
+List<Comment> comments = List.of();
+List<Product> products = List.of();
+
+try {
+    if ("POST".equals(request.getMethod())) {
+        if (member == null || !token.equals(request.getParameter("token"))) {
+            response.sendError(403);
+            return;
+        }
+        String action = request.getParameter("action");
+        if ("create".equals(action)) {
+            int product = number(request.getParameter("product"));
+            int stars = "review".equals(kind) ? rating(request.getParameter("rating")) : 0;
+            if ("review".equals(kind) && !productDao.exists(product)) {
+                throw new IllegalArgumentException("후기를 남길 상품을 선택해주세요.");
+            }
+            id = dao.addPost(member, kind, product, stars, required(request.getParameter("title"), 120),
+                required(request.getParameter("body"), 4000));
+        } else {
+            post = dao.find(id);
+            if (post == null) { response.sendError(404); return; }
+            kind = post.kind;
+            int commentId = number(request.getParameter("comment"));
+            boolean changed = true;
+            if ("edit".equals(action) || "delete".equals(action)) {
+                if (post.author != member) { response.sendError(403); return; }
+                if ("edit".equals(action)) {
+                    int stars = "review".equals(kind) ? rating(request.getParameter("rating")) : 0;
+                    changed = dao.editPost(id, member, required(request.getParameter("title"), 120),
+                        required(request.getParameter("body"), 4000), stars);
+                } else {
+                    changed = dao.deletePost(id, member);
+                    id = 0;
+                }
+            } else if ("comment".equals(action)) {
+                dao.addComment(id, member, required(request.getParameter("body"), 600));
+            } else if ("edit-comment".equals(action)) {
+                changed = dao.editComment(id, commentId, member, required(request.getParameter("body"), 600));
+            } else if ("delete-comment".equals(action)) {
+                changed = dao.deleteComment(id, commentId, member);
+            } else {
+                response.sendError(400);
+                return;
+            }
+            if (!changed) { response.sendError(404); return; }
+        }
+        response.setStatus(303);
+        response.setHeader("Location", board + (id > 0 ? "?id=" + id : "?kind=" + kind));
+        return;
+    } else if (!"GET".equals(request.getMethod())) {
+        response.setHeader("Allow", "GET, POST");
+        response.sendError(405);
+        return;
+    }
+} catch (IllegalArgumentException invalid) {
+    response.setStatus(400);
+    error = invalid.getMessage();
+} catch (SQLException failure) {
+    application.log("Community write failed", failure);
+    response.setStatus(500);
+    error = "저장하지 못했어요. 잠시 후 다시 시도해주세요.";
+}
+
+try {
+    if (id > 0) {
+        post = dao.find(id);
+        if (post == null) { response.sendError(404); return; }
+        kind = post.kind;
+        if (edit && (member == null || post.author != member)) { response.sendError(403); return; }
+        comments = dao.comments(id);
+    } else if (write && "review".equals(kind)) {
+        products = productDao.list();
+    } else if (!write) {
+        posts = dao.list(kind, (pageNumber - 1) * 20);
+    }
+} catch (SQLException failure) {
+    application.log("Community read failed", failure);
+    response.setStatus(500);
+    error = "커뮤니티를 불러오지 못했어요.";
+}
+boolean review = "review".equals(kind);
+boolean form = write || (post != null && edit);
+String heading = review ? "상품 후기" : "자유게시판";
+%>
