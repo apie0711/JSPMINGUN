@@ -21,6 +21,12 @@ JSP가 MySQL에서 읽은 상품으로 페이지를 렌더링한다. 검색과 �
 
 ## 시연
 
+마이페이지에서 닉네임을 설정하려면 MySQL에서 `migrations/023-profile-nickname.sql`을 실행한다.
+
+브라우저 로그인 유지를 사용하려면 MySQL에서 `migrations/022-remember-login.sql`을 실행한다.
+
+모의 주문 내역과 배송 예정일을 저장하려면 MySQL에서 `migrations/021-demo-orders.sql`을 실행한다.
+
 My Box에서 계정별 소장품 사진을 등록하려면 MySQL에서 `migrations/020-my-box.sql`을 실행한다.
 
 상품 사진이 포함된 오리지널 굿즈 6종을 추가하려면 MySQL에서

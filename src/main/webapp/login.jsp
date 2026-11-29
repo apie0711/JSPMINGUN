@@ -279,9 +279,32 @@ if (!returnQuery.isEmpty() && returnId != null && returnId.matches("[1-9][0-9]{0
                                     transition hover:bg-violet-500 disabled:opacity-50"><%= signupPage ? "회원가입 완료" : "로그인" %></button>
                         </form>
                         <div id="account-signed-in" hidden class="space-y-4">
+                            <section aria-labelledby="profile-title">
+                                <h2 id="profile-title" class="font-bold">내 프로필</h2>
+                                <p id="profile-nickname"></p>
+                                <details class="mt-2">
+                                    <summary>프로필 수정</summary>
+                                    <form id="profile-form" class="mt-2 space-y-2">
+                                        <label class="block" for="profile-input">닉네임</label>
+                                        <input id="profile-input" name="nickname" class="w-full rounded-lg border border-black/10 px-3 py-2" minlength="2" maxlength="24" required>
+                                        <button class="primary-button" type="submit">저장</button>
+                                    </form>
+                                </details>
+                                <p id="profile-status" role="status"></p>
+                            </section>
                             <p id="account-email">
                             </p>
                             <%@ include file="/WEB-INF/favorites.jspf" %>
+                            <section class="account-favorites" aria-labelledby="coupon-title">
+                                <h2 id="coupon-title">쿠폰 보관함</h2>
+                                <p>신규 회원 가입 쿠폰 <strong>3,000원</strong></p>
+                                <p>시연용 쿠폰</p>
+                            </section>
+                            <section class="account-favorites" aria-labelledby="orders-title">
+                                <h2 id="orders-title">주문·배송</h2>
+                                <p id="order-status" role="status"></p>
+                                <ul id="account-orders"></ul>
+                            </section>
                             <button type="button" id="account-logout" class="primary-button">로그아웃</button>
                         </div>
                         <p id="account-error" role="alert" class="mt-3 text-sm text-red-800">

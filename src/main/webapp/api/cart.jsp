@@ -33,6 +33,14 @@ try {
         if (!read) {
             JsonObject input = json.fromJson(request.getReader(), JsonObject.class);
             if (input.has("action") && "checkout".equals(input.get("action").getAsString())) {
+                Integer userId = (Integer) current.getAttribute("userId");
+                if (userId == null) {
+                    response.setStatus(401);
+                    out.print(json.toJson(Map.of("error", "마이페이지에서 로그인한 뒤 주문해주세요.")));
+                    return;
+                }
+                String method = input.has("paymentMethod") ? input.get("paymentMethod").getAsString() : "card";
+                if (!"card".equals(method) && !"bank".equals(method)) throw new IllegalArgumentException();
                 if (cart.isEmpty()) {
                     response.setStatus(409);
                     out.print(json.toJson(Map.of("error", "장바구니가 비어 있어요.")));
@@ -51,8 +59,23 @@ try {
                     out.print(json.toJson(Map.of("error", "판매가 종료된 상품이 있어 결제할 수 없어요.")));
                     return;
                 }
+                java.time.LocalDate delivery = java.time.LocalDate.now(java.time.ZoneId.of("Asia/Seoul"));
+                for (int days = 0; days < 3;) {
+                    delivery = delivery.plusDays(1);
+                    if (delivery.getDayOfWeek().getValue() < 6) days++;
+                }
+                try (Connection db = openDatabase(); java.sql.PreparedStatement save = db.prepareStatement(
+                        "INSERT INTO demo_orders (user_id, payment_method, total, item_count, delivery_date) VALUES (?, ?, ?, ?, ?)")) {
+                    save.setInt(1, userId);
+                    save.setString(2, method);
+                    save.setLong(3, total);
+                    save.setLong(4, itemCount);
+                    save.setDate(5, java.sql.Date.valueOf(delivery));
+                    save.executeUpdate();
+                }
                 cart.clear();
-                out.print(json.toJson(Map.of("cart", cart, "total", total, "itemCount", itemCount)));
+                out.print(json.toJson(Map.of("cart", cart, "total", total, "itemCount", itemCount,
+                    "paymentMethod", method, "deliveryDate", delivery.toString())));
                 return;
             }
             int id = input.get("id").getAsInt();

@@ -13,25 +13,26 @@ public class CommunityDao {
 
     public static class Post {
         public int id, author, productId, rating, comments;
-        public String kind, productName, title, body;
+        public String kind, productName, title, body, nickname;
         public Timestamp createdAt;
     }
 
     public static class Comment {
         public int id, author;
-        public String body;
+        public String body, nickname;
         public Timestamp createdAt;
     }
 
     private static final String POST_COLUMNS =
-        "SELECT p.*, pr.name AS product_name, " +
+        "SELECT p.*, pr.name AS product_name, u.nickname, " +
         "(SELECT COUNT(*) FROM community_comments c WHERE c.post_id=p.id) AS comment_count " +
-        "FROM community_posts p LEFT JOIN products pr ON p.product_id=pr.id ";
+        "FROM community_posts p JOIN users u ON p.author_id=u.id LEFT JOIN products pr ON p.product_id=pr.id ";
 
     private static Post readPost(ResultSet row) throws SQLException {
         Post post = new Post();
         post.id = row.getInt("id");
         post.author = row.getInt("author_id");
+        post.nickname = row.getString("nickname");
         post.productId = row.getInt("product_id");
         post.rating = row.getInt("rating");
         post.comments = row.getInt("comment_count");
@@ -72,13 +73,15 @@ public class CommunityDao {
         List<Comment> comments = new ArrayList<>();
         try (Connection connection = database.connect();
              PreparedStatement statement = connection.prepareStatement(
-                 "SELECT id, author_id, body, created_at FROM community_comments WHERE post_id=? ORDER BY id")) {
+                 "SELECT c.id, c.author_id, c.body, c.created_at, u.nickname FROM community_comments c "
+                     + "JOIN users u ON c.author_id=u.id WHERE c.post_id=? ORDER BY c.id")) {
             statement.setInt(1, postId);
             try (ResultSet row = statement.executeQuery()) {
                 while (row.next()) {
                     Comment comment = new Comment();
                     comment.id = row.getInt("id");
                     comment.author = row.getInt("author_id");
+                    comment.nickname = row.getString("nickname");
                     comment.body = row.getString("body");
                     comment.createdAt = row.getTimestamp("created_at");
                     comments.add(comment);

@@ -397,7 +397,7 @@ String[][] navLinks = {
                     <p class="community-rating">★ <%= post.rating %> / 5 · <%= post.productName == null ? "삭제된 상품" : esc(post.productName) %></p>
                     <% } %>
                     <h1 class="shop-display"><%= esc(post.title) %></h1>
-                    <p class="community-meta">회원 <%= post.author %> · <time><%= post.createdAt.toLocalDateTime().toLocalDate() %></time></p>
+                    <p class="community-meta"><%= esc(post.nickname == null ? "회원 " + post.author : post.nickname) %> · <time><%= post.createdAt.toLocalDateTime().toLocalDate() %></time></p>
                     <p class="community-body"><%= esc(post.body) %></p>
                     <% if (!imageIds.isEmpty()) { %>
                         <div class="community-images" aria-label="첨부 이미지">
@@ -430,7 +430,7 @@ String[][] navLinks = {
                     <% if (comments.isEmpty()) { %><p class="community-meta">아직 댓글이 없어요.</p><% } %>
                     <% for (Comment comment : comments) { %>
                     <article class="community-comment">
-                        <p class="community-meta">회원 <%= comment.author %> · <time><%= comment.createdAt.toLocalDateTime().toLocalDate() %></time></p>
+                        <p class="community-meta"><%= esc(comment.nickname == null ? "회원 " + comment.author : comment.nickname) %> · <time><%= comment.createdAt.toLocalDateTime().toLocalDate() %></time></p>
                         <p class="community-body"><%= esc(comment.body) %></p>
                         <% if (member != null && comment.author == member) { %>
                         <div class="community-actions">
@@ -508,7 +508,7 @@ String[][] navLinks = {
                             <% if (review) { %><span class="community-rating">★ <%= item.rating %> / 5 · <%= item.productName == null ? "삭제된 상품" : esc(item.productName) %></span><% } %>
                             <strong>
                                 <span class="community-meta"><%= (pageNumber - 1) * 20 + i + 1 %>.</span> <%= esc(item.title) %></strong>
-                            <span class="community-meta">회원 <%= item.author %> · <%= item.createdAt.toLocalDateTime().toLocalDate() %> · 댓글 <%= item.comments %></span>
+                            <span class="community-meta"><%= esc(item.nickname == null ? "회원 " + item.author : item.nickname) %> · <%= item.createdAt.toLocalDateTime().toLocalDate() %> · 댓글 <%= item.comments %></span>
                         </a>
                     </li>
                     <% } %>

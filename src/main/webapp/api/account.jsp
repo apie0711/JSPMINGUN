@@ -1,6 +1,7 @@
 <%@ page contentType="application/json; charset=UTF-8" pageEncoding="UTF-8" session="false" trimDirectiveWhitespaces="true" %>
 <%@ page import="com.google.gson.Gson,com.google.gson.JsonObject,com.google.gson.JsonParseException,java.util.Map,java.util.Locale,java.sql.SQLException,java.security.GeneralSecurityException,moebox.AccountDao" %>
 <%@ include file="/WEB-INF/db.jsp" %>
+<%@ page import="moebox.RememberLogin" %>
 <%
 response.setHeader("Cache-Control", "no-store");
 request.setCharacterEncoding("UTF-8");
@@ -28,6 +29,7 @@ try {
     if ("logout".equals(action)) {
         javax.servlet.http.HttpSession current = request.getSession(false);
         if (current != null) current.invalidate();
+        RememberLogin.forget(request, response);
         out.print(json.toJson(Map.of("email", "")));
         return;
     }
@@ -43,6 +45,7 @@ try {
         out.print(json.toJson(Map.of("error", "이메일이나 비밀번호가 올바르지 않아요.")));
         return;
     }
+    RememberLogin.issue(request, response, userId);
     javax.servlet.http.HttpSession current = request.getSession(true);
     request.changeSessionId();
     current.setAttribute("userId", userId);

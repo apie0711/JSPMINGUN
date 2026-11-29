@@ -247,22 +247,28 @@ String[][] navLinks = {
                                 <span class="text-black/45">총 상품금액</span><strong id="cart-total" class="price-text text-lg">0원</strong>
                             </div>
                             <p class="mt-2 text-[10px] text-black/30">5만원 이상 구매 시 무료배송</p>
+                            <label class="mt-4 block text-sm font-semibold" for="checkout-method">결제 수단</label>
+                            <select id="checkout-method" class="mt-2 w-full rounded-lg border border-black/10 px-3 py-2">
+                                <option value="card">신용카드 (모의)</option>
+                                <option value="bank">무통장입금 (모의)</option>
+                            </select>
                             <button
                                 type="button"
                                 id="checkout-button"
                                 class="primary-button mt-5 w-full"
                                 aria-describedby="checkout-note"
                                 disabled>결제하기</button>
-                            <p id="checkout-note" class="mt-2 text-xs text-black/60">과제용 모의 결제입니다.</p>
+                            <p id="checkout-note" class="mt-2 text-xs text-black/60">시연용 주문입니다. 결제 정보 입력이나 입금 없이 진행됩니다.</p>
                             <p id="checkout-error" role="alert" class="text-sm text-red-800"></p>
                         </div>
                     </aside>
                 </section>
 
                 <dialog id="checkout-complete" aria-labelledby="checkout-title" class="checkout-complete">
-                    <h2 id="checkout-title" class="shop-display">결제완료</h2>
+                    <h2 id="checkout-title" class="shop-display">모의 주문 완료</h2>
                     <p id="checkout-receipt"></p>
-                    <p>모의 결제라 실제로 결제된 금액은 없어요.</p>
+                    <p>배송 예정일은 시연용이며 실제 상품은 발송되지 않아요.</p>
+                    <p><a href="<%= base %>/login.jsp#orders-title">마이페이지에서 주문 보기</a></p>
                     <form method="dialog">
                         <button class="primary-button mt-5">확인</button>
                     </form>

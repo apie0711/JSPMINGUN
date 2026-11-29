@@ -212,12 +212,15 @@ if (cartPanel) {
     updateCheckoutButton();
     cartQueue = cartQueue
       .then(function () {
-        return request("cart", { method: "POST", body: { action: "checkout" } });
+        return request("cart", { method: "POST", body: {
+          action: "checkout", paymentMethod: byId("checkout-method").value
+        } });
       })
       .then(function (result) {
         drawCart(result.cart);
         byId("checkout-receipt").textContent =
-          "상품 " + result.itemCount + "개 · " + money.format(result.total) + "원";
+          "상품 " + result.itemCount + "개 · " + money.format(result.total) + "원 · "
+          + paymentLabel(result.paymentMethod) + " · 배송 예정 " + result.deliveryDate;
         byId("checkout-complete").showModal();
       })
       .catch(function (error) {
@@ -248,7 +251,66 @@ function initializeAccount() {
   var accountError = byId("account-error");
   var accountSubmit = byId("account-submit");
   var accountMode = accountForm.dataset.action;
+  var orderList = byId("account-orders");
+  var orderStatus = byId("order-status");
+  var activeEmail = "";
+  var profileForm = byId("profile-form");
+  var profileInput = byId("profile-input");
+  var profileName = byId("profile-nickname");
+  var profileStatus = byId("profile-status");
+  function showNickname(nickname) {
+    profileName.textContent = nickname || "닉네임을 설정해주세요.";
+    profileInput.value = nickname;
+  }
+  function loadProfile(email) {
+    if (!profileForm) return;
+    showNickname("");
+    profileStatus.textContent = "";
+    if (!email) return;
+    request("profile").then(function (profile) {
+      if (activeEmail === email) showNickname(profile.nickname);
+    }).catch(function (error) {
+      if (activeEmail === email) profileStatus.textContent = error.message;
+    });
+  }
+  if (profileForm) {
+    profileForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+      var email = activeEmail;
+      var button = profileForm.querySelector("button");
+      button.disabled = true;
+      request("profile", { method: "POST", body: { nickname: profileInput.value } })
+        .then(function (profile) {
+          if (activeEmail !== email) return;
+          showNickname(profile.nickname);
+          profileStatus.textContent = "닉네임을 저장했어요.";
+        }).catch(function (error) {
+          if (activeEmail === email) profileStatus.textContent = error.message;
+        }).finally(function () { button.disabled = false; });
+    });
+  }
+  function loadOrders(email) {
+    if (!orderList) return;
+    orderList.replaceChildren();
+    orderStatus.textContent = email ? "주문 내역을 불러오는 중이에요." : "";
+    if (!email) return;
+    request("orders").then(function (orders) {
+      if (activeEmail !== email) return;
+      orderStatus.textContent = orders.length ? "" : "아직 주문 내역이 없어요.";
+      orders.forEach(function (order) {
+        var item = document.createElement("li");
+        item.textContent = "모의 주문 #" + order.id + " · " + paymentLabel(order.paymentMethod)
+          + " · " + money.format(order.total) + "원 · 배송 예정 " + order.deliveryDate;
+        orderList.append(item);
+      });
+    }).catch(function (error) {
+      if (activeEmail === email) orderStatus.textContent = error.message;
+    });
+  }
   function showAccountEmail(email) {
+    activeEmail = email;
+    loadProfile(email);
+    loadOrders(email);
     var signedIn = Boolean(email);
     byId("account-email").textContent = email;
     byId("account-signed-in").hidden = !signedIn;
@@ -320,6 +382,9 @@ function initializeAccount() {
         button.disabled = false;
       });
   });
+}
+function paymentLabel(method) {
+  return method === "bank" ? "무통장입금" : "신용카드";
 }
 var admin = byId("admin");
 if (admin) initializeAdmin();
