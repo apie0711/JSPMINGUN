@@ -90,6 +90,8 @@ if (detail == null) response.setStatus(databaseError ? 500 : 404);
         <link rel="stylesheet" href="<%= base %>/assets/store.css">
         <link rel="stylesheet" href="<%= base %>/assets/site.css">
         <link rel="stylesheet" href="<%= base %>/assets/pages/product.css">
+        <link rel="stylesheet" href="<%= base %>/assets/theme.css">
+        <script src="<%= base %>/assets/theme.js"></script>
         <script src="<%= base %>/assets/navigation.js" defer></script>
         <script src="<%= base %>/assets/store.js" defer></script>
     </head>
@@ -100,7 +102,7 @@ if (detail == null) response.setStatus(databaseError ? 500 : 404);
 String[][] navLinks = {
     {"new", "new.jsp", "NEW"}, {"best", "best.jsp", "BEST"},
     {"categories", "categories.jsp", "카테고리"}, {"collection", "collection.jsp", "한정판"},
-    {"events", "events.jsp", "이벤트"}, {"community", "community.jsp", "커뮤니티"}
+    {"my-box", "my-box.jsp", "My Box"}, {"community", "community.jsp", "커뮤니티"}
 };
 %>
             <div class="site-top">
@@ -134,6 +136,7 @@ String[][] navLinks = {
                             <span class="-rotate-45 text-[10px] font-black text-white">M</span>
                         </span>
                             <span class="text-xl font-black tracking-[-0.04em]">MOEBOX</span></a>
+                        <%@ include file="/WEB-INF/theme-toggle.jspf" %>
                         <nav
                             class="ml-14 hidden items-center gap-8 text-sm font-semibold text-black/55 lg:flex"
                             aria-label="주 메뉴">
@@ -287,7 +290,7 @@ String[][] navLinks = {
                                 <a href="<%= base %>/collection.jsp">한정판</a>
                             </li>
                             <li>
-                                <a href="<%= base %>/events.jsp">이벤트</a>
+                                <a href="<%= base %>/my-box.jsp">My Box</a>
                             </li>
                         </ul>
                     </nav>

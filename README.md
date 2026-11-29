@@ -21,6 +21,8 @@ JSP가 MySQL에서 읽은 상품으로 페이지를 렌더링한다. 검색과 �
 
 ## 시연
 
+My Box에서 계정별 소장품 사진을 등록하려면 MySQL에서 `migrations/020-my-box.sql`을 실행한다.
+
 상품 사진이 포함된 오리지널 굿즈 6종을 추가하려면 MySQL에서
 `migrations/003-original-goods.sql`을 실행한다. 새 DB에서는 먼저 `schema.sql`을 실행한다.
 도키도키굿즈 참고 상품은 `migrations/004-sakamoto-catalog-sample.sql`로 추가한다.

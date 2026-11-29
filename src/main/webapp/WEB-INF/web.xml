@@ -13,9 +13,22 @@
             <file-size-threshold>0</file-size-threshold>
         </multipart-config>
     </servlet>
+    <servlet>
+        <servlet-name>my-box</servlet-name>
+        <jsp-file>/my-box.jsp</jsp-file>
+        <multipart-config>
+            <max-file-size>4194304</max-file-size>
+            <max-request-size>4259840</max-request-size>
+            <file-size-threshold>0</file-size-threshold>
+        </multipart-config>
+    </servlet>
     <servlet-mapping>
         <servlet-name>community</servlet-name>
         <url-pattern>/community.jsp</url-pattern>
+    </servlet-mapping>
+    <servlet-mapping>
+        <servlet-name>my-box</servlet-name>
+        <url-pattern>/my-box.jsp</url-pattern>
     </servlet-mapping>
     <welcome-file-list>
         <welcome-file>index.jsp</welcome-file>

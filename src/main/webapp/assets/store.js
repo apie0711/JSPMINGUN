@@ -287,6 +287,10 @@ function initializeAccount() {
       .then(function (result) {
         showAccountEmail(result.email);
         accountForm.reset();
+        if (new URLSearchParams(window.location.search).get("next") === "my-box") {
+          window.location.assign(context + "/my-box.jsp");
+          return;
+        }
         if (resumeCommunity()) return;
         announce(action === "signup" ? "가입을 완료했어요" : "로그인했어요");
       })
