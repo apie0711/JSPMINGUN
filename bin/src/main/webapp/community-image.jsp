@@ -1,0 +1,30 @@
+<%@ page pageEncoding="UTF-8" session="false" trimDirectiveWhitespaces="true" %>
+<%@ page import="moebox.CommunityImages,java.sql.SQLException" %>
+<%
+int id;
+try {
+    id = Integer.parseInt(request.getParameter("id"));
+} catch (NumberFormatException invalid) {
+    response.sendError(404);
+    return;
+}
+CommunityImages.Upload image;
+try {
+    image = id > 0 ? new CommunityImages().find(id) : null;
+} catch (SQLException failure) {
+    application.log("Could not load community image", failure);
+    response.sendError(500);
+    return;
+}
+if (image == null) {
+    response.sendError(404);
+    return;
+}
+response.setContentType(image.type);
+response.setContentLength(image.data.length);
+response.setHeader("X-Content-Type-Options", "nosniff");
+response.setHeader("Cache-Control", "no-store");
+out.clear();
+response.getOutputStream().write(image.data);
+response.getOutputStream().flush();
+%>

@@ -1,0 +1,18 @@
+.product-photo-link {
+  position: absolute;
+  inset: 0;
+}
+.product-photo-link:focus-visible {
+  outline: 3px solid #a78bfa;
+  outline-offset: -4px;
+}
+.product-card [data-like],
+.product-card [data-add] {
+  z-index: 1;
+}
+.product-card h3 a:hover {
+  text-decoration: underline;
+}
+.category-card {
+  display: block;
+}
