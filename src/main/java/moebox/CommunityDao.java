@@ -39,11 +39,12 @@ public class CommunityDao {
         return post;
     }
 
-    public List<Post> list(String kind, int offset) throws SQLException {
+    public List<Post> list(String kind, int offset, boolean popular) throws SQLException {
         List<Post> posts = new ArrayList<>();
+        String order = popular ? "comment_count DESC, p.id DESC" : "p.id DESC";
         try (Connection connection = database.connect();
              PreparedStatement statement = connection.prepareStatement(
-                 POST_COLUMNS + "WHERE p.kind=? ORDER BY p.id DESC LIMIT 21 OFFSET ?")) {
+                 POST_COLUMNS + "WHERE p.kind=? ORDER BY " + order + " LIMIT 21 OFFSET ?")) {
             statement.setString(1, kind);
             statement.setInt(2, offset);
             try (ResultSet row = statement.executeQuery()) {
@@ -83,34 +84,66 @@ public class CommunityDao {
         return comments;
     }
 
-    public int addPost(int author, String kind, int productId, int rating, String title, String body)
-        throws SQLException {
-        try (Connection connection = database.connect();
-             PreparedStatement statement = connection.prepareStatement(
-                 "INSERT INTO community_posts (author_id, kind, product_id, rating, title, body) VALUES (?,?,?,?,?,?)",
-                 Statement.RETURN_GENERATED_KEYS)) {
-            statement.setInt(1, author);
-            statement.setString(2, kind);
-            if ("review".equals(kind)) {
-                statement.setInt(3, productId);
-                statement.setInt(4, rating);
-            } else {
-                statement.setNull(3, Types.INTEGER);
-                statement.setNull(4, Types.TINYINT);
-            }
-            statement.setString(5, title);
-            statement.setString(6, body);
-            statement.executeUpdate();
-            try (ResultSet keys = statement.getGeneratedKeys()) {
-                if (keys.next()) return keys.getInt(1);
-                throw new SQLException("Missing community post id");
+    public int addPost(int author, String kind, int productId, int rating, String title, String body,
+                       List<CommunityImages.Upload> images) throws SQLException {
+        String sql = "INSERT INTO community_posts (author_id, kind, product_id, rating, title, body) VALUES (?,?,?,?,?,?)";
+        try (Connection connection = database.connect()) {
+            connection.setAutoCommit(false);
+            try (PreparedStatement statement = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+                statement.setInt(1, author);
+                statement.setString(2, kind);
+                statement.setObject(3, "review".equals(kind) ? productId : null);
+                statement.setObject(4, "review".equals(kind) ? rating : null);
+                statement.setString(5, title);
+                statement.setString(6, body);
+                statement.executeUpdate();
+
+                int id;
+                try (ResultSet keys = statement.getGeneratedKeys()) {
+                    if (!keys.next()) throw new SQLException("Missing community post id");
+                    id = keys.getInt(1);
+                }
+                CommunityImages.append(connection, id, images);
+                connection.commit();
+                return id;
+            } catch (SQLException | RuntimeException error) {
+                connection.rollback();
+                throw error;
             }
         }
     }
 
-    public boolean editPost(int id, int author, String title, String body, int rating) throws SQLException {
-        return write("UPDATE community_posts SET title=?, body=?, rating=? WHERE id=? AND author_id=?",
-            title, body, rating == 0 ? null : rating, id, author);
+    public boolean editPost(int id, int author, String title, String body, int rating,
+                            List<CommunityImages.Upload> images) throws SQLException {
+        String lock = "SELECT id FROM community_posts WHERE id=? AND author_id=? FOR UPDATE";
+        String update = "UPDATE community_posts SET title=?, body=?, rating=? WHERE id=? AND author_id=?";
+        try (Connection connection = database.connect()) {
+            connection.setAutoCommit(false);
+            try (PreparedStatement statement = connection.prepareStatement(lock)) {
+                statement.setInt(1, id);
+                statement.setInt(2, author);
+                try (ResultSet result = statement.executeQuery()) {
+                    if (!result.next()) {
+                        connection.rollback();
+                        return false;
+                    }
+                }
+                try (PreparedStatement edit = connection.prepareStatement(update)) {
+                    edit.setString(1, title);
+                    edit.setString(2, body);
+                    edit.setObject(3, rating == 0 ? null : rating);
+                    edit.setInt(4, id);
+                    edit.setInt(5, author);
+                    edit.executeUpdate();
+                }
+                CommunityImages.append(connection, id, images);
+                connection.commit();
+                return true;
+            } catch (SQLException | RuntimeException error) {
+                connection.rollback();
+                throw error;
+            }
+        }
     }
 
     public boolean deletePost(int id, int author) throws SQLException {

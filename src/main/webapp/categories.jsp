@@ -1,6 +1,9 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" trimDirectiveWhitespaces="true" session="false" %>
 <%@ page import="java.util.List,java.util.Locale,java.sql.SQLException,moebox.ProductDao,moebox.ProductDao.Product" %>
-<% String activePage = "categories"; String pageTitle = "카테고리"; %>
+<%
+String activePage = "categories";
+String pageTitle = "카테고리";
+%>
 <%!
 private static String escape(String value) {
     if (value == null) return "";
@@ -88,7 +91,8 @@ String[][] navLinks = {
 };
 %>
             <div class="site-top">
-                <div class="bg-[#7254d8] px-4 py-2 text-center text-[11px] font-bold tracking-[0.08em] text-white md:text-xs">신규 회원 가입 시 3,000원 쿠폰 즉시 지급<span class="mx-3 inline-block h-3 w-px bg-white/35 align-middle"></span>5만원 이상 무료배송</div>
+                <div class="bg-[#7254d8] px-4 py-2 text-center text-[11px] font-bold tracking-[0.08em]
+                    text-white md:text-xs">신규 회원 가입 시 3,000원 쿠폰 즉시 지급<span class="mx-3 inline-block h-3 w-px bg-white/35 align-middle"></span>5만원 이상 무료배송</div>
                 <header class="site-header border-b border-black/6 bg-[#faf9f6]/88 backdrop-blur-xl">
                     <div class="mx-auto flex h-[72px] max-w-[1440px] items-center px-5 lg:px-9">
                         <button
@@ -108,10 +112,23 @@ String[][] navLinks = {
                             stroke-linecap="round"
                             stroke-linejoin="round"
                             aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button>
-                        <a href="<%= base %>/home.jsp" class="group flex shrink-0 items-center gap-2" aria-label="모에박스 홈"><span class="grid h-8 w-8 rotate-45 place-items-center rounded-[9px] bg-gradient-to-br from-violet-500 to-[#ff6f8d] shadow-[0_7px_20px_rgba(114,84,216,.24)]"><span class="-rotate-45 text-[10px] font-black text-white">M</span></span><span class="text-xl font-black tracking-[-0.04em]">MOEBOX</span></a>
-                        <nav class="ml-14 hidden items-center gap-8 text-sm font-semibold text-black/55 lg:flex" aria-label="주 메뉴">
+                        <a
+                            href="<%= base %>/home.jsp"
+                            class="group flex shrink-0 items-center gap-2"
+                            aria-label="모에박스 홈">
+                            <span class="grid h-8 w-8 rotate-45 place-items-center rounded-[9px] bg-gradient-to-br
+                                from-violet-500 to-[#ff6f8d] shadow-[0_7px_20px_rgba(114,84,216,.24)]">
+                            <span class="-rotate-45 text-[10px] font-black text-white">M</span>
+                        </span>
+                            <span class="text-xl font-black tracking-[-0.04em]">MOEBOX</span></a>
+                        <nav
+                            class="ml-14 hidden items-center gap-8 text-sm font-semibold text-black/55 lg:flex"
+                            aria-label="주 메뉴">
                             <% for (String[] link : navLinks) { %>
-                            <a class="nav-link" href="<%= base %>/<%= link[1] %>" <%= activePage.equals(link[0]) ? "aria-current=\"page\"" : "" %>><%= link[2] %></a>
+                            <a
+                                class="nav-link"
+                                href="<%= base %>/<%= link[1] %>"
+                                <%= activePage.equals(link[0]) ? "aria-current=\"page\"" : "" %>><%= link[2] %></a>
                             <% } %>
                         </nav>
                         <div class="ml-auto flex items-center gap-1 sm:gap-2">
@@ -131,8 +148,14 @@ String[][] navLinks = {
                                 stroke-width="1.8"
                                 stroke-linecap="round"
                                 stroke-linejoin="round"
-                                aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg></button>
-                            <a class="icon-button hidden sm:grid" href="<%= base %>/login.jsp" aria-label="내 계정"><svg
+                                aria-hidden="true">
+                                    <circle cx="11" cy="11" r="7"></circle>
+                                    <path d="m20 20-4-4"></path></svg></button>
+                            <a
+                                class="icon-button hidden sm:grid"
+                                href="<%= base %>/login.jsp"
+                                aria-label="내 계정">
+                                <svg
                                 class=""
                                 width="20"
                                 height="20"
@@ -142,8 +165,14 @@ String[][] navLinks = {
                                 stroke-width="1.8"
                                 stroke-linecap="round"
                                 stroke-linejoin="round"
-                                aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4.5 21a7.5 7.5 0 0 1 15 0"></path></svg></a>
-                            <a class="icon-button relative" href="<%= base %>/cart.jsp" aria-label="장바구니"><svg
+                                aria-hidden="true">
+                                    <circle cx="12" cy="8" r="4"></circle>
+                                    <path d="M4.5 21a7.5 7.5 0 0 1 15 0"></path></svg></a>
+                            <a
+                                class="icon-button relative"
+                                href="<%= base %>/cart.jsp"
+                                aria-label="장바구니">
+                                <svg
                                 class=""
                                 width="20"
                                 height="20"
@@ -153,10 +182,15 @@ String[][] navLinks = {
                                 stroke-width="1.8"
                                 stroke-linecap="round"
                                 stroke-linejoin="round"
-                                aria-hidden="true"><path d="M5 8h14l-1 13H6L5 8Z"></path><path d="M9 10V6a3 3 0 0 1 6 0v4"></path></svg><span
+                                aria-hidden="true">
+                                    <path d="M5 8h14l-1 13H6L5 8Z"></path>
+                                    <path d="M9 10V6a3 3 0 0 1 6 0v4"></path>
+                                </svg>
+                                    <span
                                 id="cart-badge"
                                 hidden
-                                class="absolute right-0.5 top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-[#ff5475] px-1 text-[9px] font-black"></span></a>
+                                class="absolute right-0.5 top-0.5 grid h-4 min-w-4 place-items-center rounded-full
+                                    bg-[#ff5475] px-1 text-[9px] font-black"></span></a>
                         </div>
                     </div>
                     <div
@@ -180,9 +214,14 @@ String[][] navLinks = {
                     <div id="mobile-menu" hidden class="border-t border-black/8 bg-white px-5 py-5 lg:hidden">
                         <nav class="grid gap-1 text-sm font-bold" aria-label="모바일 주 메뉴">
                             <% for (String[] link : navLinks) { %>
-                            <a class="rounded-lg px-3 py-3 hover:bg-black/5" href="<%= base %>/<%= link[1] %>" <%= activePage.equals(link[0]) ? "aria-current=\"page\"" : "" %>><%= link[2] %></a>
+                            <a
+                                class="rounded-lg px-3 py-3 hover:bg-black/5"
+                                href="<%= base %>/<%= link[1] %>"
+                                <%= activePage.equals(link[0]) ? "aria-current=\"page\"" : "" %>><%= link[2] %></a>
                             <% } %>
-                            <a class="mt-2 rounded-lg bg-[#191820] px-3 py-3 text-left text-white" href="<%= base %>/login.jsp">내 계정</a>
+                            <a
+                                class="mt-2 rounded-lg bg-[#191820] px-3 py-3 text-left text-white"
+                                href="<%= base %>/login.jsp">내 계정</a>
                         </nav>
                     </div>
                 </header>
@@ -208,14 +247,23 @@ String[][] navLinks = {
                         </a>
                     </div>
                     <div class="mt-9 grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-5">
-                        <a class="category-card group" href="<%= base %>/new.jsp?category=<%= java.net.URLEncoder.encode("피규어", java.nio.charset.StandardCharsets.UTF_8) %>"><img src="<%= base %>/assets/neon-heroes.png" alt="" style="object-position:17% 21%"/>
+                        <a
+                            class="category-card group"
+                            href="<%= base %>/new.jsp?category=<%= java.net.URLEncoder.encode("피규어", java.nio.charset.StandardCharsets.UTF_8) %>">
+                            <img
+                            src="<%= base %>/assets/neon-heroes.png"
+                            alt=""
+                            style="object-position:17% 21%"/>
                             <div class="absolute inset-0 bg-gradient-to-t from-[#080910] via-transparent to-white/5">
                             </div>
                             <div class="absolute inset-x-0 bottom-0 flex items-end justify-between p-4 text-left text-white sm:p-6">
                                 <div>
                                     <p class="text-[9px] font-bold tracking-[.18em] text-white/45 sm:text-[10px]">FIGURE</p>
                                     <h3 class="shop-display mt-1 text-base sm:text-xl">피규어</h3>
-                                </div><span class="grid h-8 w-8 place-items-center rounded-full bg-[#8b5cf6] opacity-0 transition-all duration-300 group-hover:opacity-100"><svg
+                                </div>
+                                    <span class="grid h-8 w-8 place-items-center rounded-full bg-[#8b5cf6] opacity-0
+                                        transition-all duration-300 group-hover:opacity-100">
+                                    <svg
                                     class=""
                                     width="16"
                                     height="16"
@@ -228,14 +276,23 @@ String[][] navLinks = {
                                     aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></span>
                             </div>
                         </a>
-                        <a class="category-card group" href="<%= base %>/new.jsp?category=<%= java.net.URLEncoder.encode("아크릴 굿즈", java.nio.charset.StandardCharsets.UTF_8) %>"><img src="<%= base %>/assets/neon-heroes.png" alt="" style="object-position:46% 48%"/>
+                        <a
+                            class="category-card group"
+                            href="<%= base %>/new.jsp?category=<%= java.net.URLEncoder.encode("아크릴 굿즈", java.nio.charset.StandardCharsets.UTF_8) %>">
+                            <img
+                            src="<%= base %>/assets/neon-heroes.png"
+                            alt=""
+                            style="object-position:46% 48%"/>
                             <div class="absolute inset-0 bg-gradient-to-t from-[#080910] via-transparent to-white/5">
                             </div>
                             <div class="absolute inset-x-0 bottom-0 flex items-end justify-between p-4 text-left text-white sm:p-6">
                                 <div>
                                     <p class="text-[9px] font-bold tracking-[.18em] text-white/45 sm:text-[10px]">ACRYLIC</p>
                                     <h3 class="shop-display mt-1 text-base sm:text-xl">아크릴 굿즈</h3>
-                                </div><span class="grid h-8 w-8 place-items-center rounded-full bg-[#ff5874] opacity-0 transition-all duration-300 group-hover:opacity-100"><svg
+                                </div>
+                                    <span class="grid h-8 w-8 place-items-center rounded-full bg-[#ff5874] opacity-0
+                                        transition-all duration-300 group-hover:opacity-100">
+                                    <svg
                                     class=""
                                     width="16"
                                     height="16"
@@ -248,14 +305,23 @@ String[][] navLinks = {
                                     aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></span>
                             </div>
                         </a>
-                        <a class="category-card group" href="<%= base %>/new.jsp?category=<%= java.net.URLEncoder.encode("패션 · 잡화", java.nio.charset.StandardCharsets.UTF_8) %>"><img src="<%= base %>/assets/neon-heroes.png" alt="" style="object-position:78% 25%"/>
+                        <a
+                            class="category-card group"
+                            href="<%= base %>/new.jsp?category=<%= java.net.URLEncoder.encode("패션 · 잡화", java.nio.charset.StandardCharsets.UTF_8) %>">
+                            <img
+                            src="<%= base %>/assets/neon-heroes.png"
+                            alt=""
+                            style="object-position:78% 25%"/>
                             <div class="absolute inset-0 bg-gradient-to-t from-[#080910] via-transparent to-white/5">
                             </div>
                             <div class="absolute inset-x-0 bottom-0 flex items-end justify-between p-4 text-left text-white sm:p-6">
                                 <div>
                                     <p class="text-[9px] font-bold tracking-[.18em] text-white/45 sm:text-[10px]">FASHION</p>
                                     <h3 class="shop-display mt-1 text-base sm:text-xl">패션 · 잡화</h3>
-                                </div><span class="grid h-8 w-8 place-items-center rounded-full bg-[#34d399] opacity-0 transition-all duration-300 group-hover:opacity-100"><svg
+                                </div>
+                                    <span class="grid h-8 w-8 place-items-center rounded-full bg-[#34d399] opacity-0
+                                        transition-all duration-300 group-hover:opacity-100">
+                                    <svg
                                     class=""
                                     width="16"
                                     height="16"
@@ -268,14 +334,23 @@ String[][] navLinks = {
                                     aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg></span>
                             </div>
                         </a>
-                        <a class="category-card group" href="<%= base %>/new.jsp?category=<%= java.net.URLEncoder.encode("포토카드", java.nio.charset.StandardCharsets.UTF_8) %>"><img src="<%= base %>/assets/neon-heroes.png" alt="" style="object-position:60% 70%"/>
+                        <a
+                            class="category-card group"
+                            href="<%= base %>/new.jsp?category=<%= java.net.URLEncoder.encode("포토카드", java.nio.charset.StandardCharsets.UTF_8) %>">
+                            <img
+                            src="<%= base %>/assets/neon-heroes.png"
+                            alt=""
+                            style="object-position:60% 70%"/>
                             <div class="absolute inset-0 bg-gradient-to-t from-[#080910] via-transparent to-white/5">
                             </div>
                             <div class="absolute inset-x-0 bottom-0 flex items-end justify-between p-4 text-left text-white sm:p-6">
                                 <div>
                                     <p class="text-[9px] font-bold tracking-[.18em] text-white/45 sm:text-[10px]">PHOTO CARD</p>
                                     <h3 class="shop-display mt-1 text-base sm:text-xl">포토 · 카드</h3>
-                                </div><span class="grid h-8 w-8 place-items-center rounded-full bg-[#60a5fa] opacity-0 transition-all duration-300 group-hover:opacity-100"><svg
+                                </div>
+                                    <span class="grid h-8 w-8 place-items-center rounded-full bg-[#60a5fa] opacity-0
+                                        transition-all duration-300 group-hover:opacity-100">
+                                    <svg
                                     class=""
                                     width="16"
                                     height="16"
@@ -294,7 +369,9 @@ String[][] navLinks = {
             <footer class="border-t border-black/5 bg-[#faf9f6] px-5 pb-10 pt-14 lg:px-9">
                 <div class="mx-auto grid max-w-[1440px] gap-10 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
                     <div>
-                        <a href="<%= base %>/home.jsp" class="flex items-center gap-2 text-lg font-black">
+                        <a
+                            href="<%= base %>/home.jsp"
+                            class="flex items-center gap-2 text-lg font-black">
                             <span class="h-6 w-6 rotate-45 rounded-[7px] bg-gradient-to-br from-violet-500 to-[#ff4f7b]"></span>MOEBOX
                         </a>
                         <p class="mt-5 max-w-xs text-xs leading-6 text-black/60">게임과 애니메이션을 좋아하는 사람들을 위한 굿즈 편집숍.</p>
@@ -346,7 +423,9 @@ String[][] navLinks = {
             <div
                 id="toast"
                 role="status"
-                class="fixed bottom-6 left-1/2 z-[60] -translate-x-1/2 rounded-full bg-white px-5 py-3 text-xs font-bold text-[#101118] shadow-2xl transition-all pointer-events-none translate-y-4 opacity-0">
+                class="fixed bottom-6 left-1/2 z-[60] -translate-x-1/2 rounded-full bg-white px-5
+                    py-3 text-xs font-bold text-[#101118] shadow-2xl transition-all
+                    pointer-events-none translate-y-4 opacity-0">
             </div>
         </div>
     </body>

@@ -1,6 +1,9 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" trimDirectiveWhitespaces="true" session="false" %>
 <%@ page import="java.util.List,java.util.Locale,java.sql.SQLException,moebox.ProductDao,moebox.ProductDao.Product" %>
-<% String activePage = "signup"; String pageTitle = "회원가입"; %>
+<%
+String activePage = "signup";
+String pageTitle = "회원가입";
+%>
 <%!
 private static String escape(String value) {
     if (value == null) return "";
@@ -87,7 +90,8 @@ String[][] navLinks = {
 };
 %>
             <div class="site-top">
-                <div class="bg-[#7254d8] px-4 py-2 text-center text-[11px] font-bold tracking-[0.08em] text-white md:text-xs">신규 회원 가입 시 3,000원 쿠폰 즉시 지급<span class="mx-3 inline-block h-3 w-px bg-white/35 align-middle"></span>5만원 이상 무료배송</div>
+                <div class="bg-[#7254d8] px-4 py-2 text-center text-[11px] font-bold tracking-[0.08em]
+                    text-white md:text-xs">신규 회원 가입 시 3,000원 쿠폰 즉시 지급<span class="mx-3 inline-block h-3 w-px bg-white/35 align-middle"></span>5만원 이상 무료배송</div>
                 <header class="site-header border-b border-black/6 bg-[#faf9f6]/88 backdrop-blur-xl">
                     <div class="mx-auto flex h-[72px] max-w-[1440px] items-center px-5 lg:px-9">
                         <button
@@ -107,10 +111,23 @@ String[][] navLinks = {
                             stroke-linecap="round"
                             stroke-linejoin="round"
                             aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button>
-                        <a href="<%= base %>/home.jsp" class="group flex shrink-0 items-center gap-2" aria-label="모에박스 홈"><span class="grid h-8 w-8 rotate-45 place-items-center rounded-[9px] bg-gradient-to-br from-violet-500 to-[#ff6f8d] shadow-[0_7px_20px_rgba(114,84,216,.24)]"><span class="-rotate-45 text-[10px] font-black text-white">M</span></span><span class="text-xl font-black tracking-[-0.04em]">MOEBOX</span></a>
-                        <nav class="ml-14 hidden items-center gap-8 text-sm font-semibold text-black/55 lg:flex" aria-label="주 메뉴">
+                        <a
+                            href="<%= base %>/home.jsp"
+                            class="group flex shrink-0 items-center gap-2"
+                            aria-label="모에박스 홈">
+                            <span class="grid h-8 w-8 rotate-45 place-items-center rounded-[9px] bg-gradient-to-br
+                                from-violet-500 to-[#ff6f8d] shadow-[0_7px_20px_rgba(114,84,216,.24)]">
+                            <span class="-rotate-45 text-[10px] font-black text-white">M</span>
+                        </span>
+                            <span class="text-xl font-black tracking-[-0.04em]">MOEBOX</span></a>
+                        <nav
+                            class="ml-14 hidden items-center gap-8 text-sm font-semibold text-black/55 lg:flex"
+                            aria-label="주 메뉴">
                             <% for (String[] link : navLinks) { %>
-                            <a class="nav-link" href="<%= base %>/<%= link[1] %>" <%= activePage.equals(link[0]) ? "aria-current=\"page\"" : "" %>><%= link[2] %></a>
+                            <a
+                                class="nav-link"
+                                href="<%= base %>/<%= link[1] %>"
+                                <%= activePage.equals(link[0]) ? "aria-current=\"page\"" : "" %>><%= link[2] %></a>
                             <% } %>
                         </nav>
                         <div class="ml-auto flex items-center gap-1 sm:gap-2">
@@ -130,8 +147,14 @@ String[][] navLinks = {
                                 stroke-width="1.8"
                                 stroke-linecap="round"
                                 stroke-linejoin="round"
-                                aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg></button>
-                            <a class="icon-button hidden sm:grid" href="<%= base %>/login.jsp" aria-label="내 계정"><svg
+                                aria-hidden="true">
+                                    <circle cx="11" cy="11" r="7"></circle>
+                                    <path d="m20 20-4-4"></path></svg></button>
+                            <a
+                                class="icon-button hidden sm:grid"
+                                href="<%= base %>/login.jsp"
+                                aria-label="내 계정">
+                                <svg
                                 class=""
                                 width="20"
                                 height="20"
@@ -141,8 +164,14 @@ String[][] navLinks = {
                                 stroke-width="1.8"
                                 stroke-linecap="round"
                                 stroke-linejoin="round"
-                                aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4.5 21a7.5 7.5 0 0 1 15 0"></path></svg></a>
-                            <a class="icon-button relative" href="<%= base %>/cart.jsp" aria-label="장바구니"><svg
+                                aria-hidden="true">
+                                    <circle cx="12" cy="8" r="4"></circle>
+                                    <path d="M4.5 21a7.5 7.5 0 0 1 15 0"></path></svg></a>
+                            <a
+                                class="icon-button relative"
+                                href="<%= base %>/cart.jsp"
+                                aria-label="장바구니">
+                                <svg
                                 class=""
                                 width="20"
                                 height="20"
@@ -152,10 +181,15 @@ String[][] navLinks = {
                                 stroke-width="1.8"
                                 stroke-linecap="round"
                                 stroke-linejoin="round"
-                                aria-hidden="true"><path d="M5 8h14l-1 13H6L5 8Z"></path><path d="M9 10V6a3 3 0 0 1 6 0v4"></path></svg><span
+                                aria-hidden="true">
+                                    <path d="M5 8h14l-1 13H6L5 8Z"></path>
+                                    <path d="M9 10V6a3 3 0 0 1 6 0v4"></path>
+                                </svg>
+                                    <span
                                 id="cart-badge"
                                 hidden
-                                class="absolute right-0.5 top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-[#ff5475] px-1 text-[9px] font-black"></span></a>
+                                class="absolute right-0.5 top-0.5 grid h-4 min-w-4 place-items-center rounded-full
+                                    bg-[#ff5475] px-1 text-[9px] font-black"></span></a>
                         </div>
                     </div>
                     <div
@@ -179,9 +213,14 @@ String[][] navLinks = {
                     <div id="mobile-menu" hidden class="border-t border-black/8 bg-white px-5 py-5 lg:hidden">
                         <nav class="grid gap-1 text-sm font-bold" aria-label="모바일 주 메뉴">
                             <% for (String[] link : navLinks) { %>
-                            <a class="rounded-lg px-3 py-3 hover:bg-black/5" href="<%= base %>/<%= link[1] %>" <%= activePage.equals(link[0]) ? "aria-current=\"page\"" : "" %>><%= link[2] %></a>
+                            <a
+                                class="rounded-lg px-3 py-3 hover:bg-black/5"
+                                href="<%= base %>/<%= link[1] %>"
+                                <%= activePage.equals(link[0]) ? "aria-current=\"page\"" : "" %>><%= link[2] %></a>
                             <% } %>
-                            <a class="mt-2 rounded-lg bg-[#191820] px-3 py-3 text-left text-white" href="<%= base %>/login.jsp">내 계정</a>
+                            <a
+                                class="mt-2 rounded-lg bg-[#191820] px-3 py-3 text-left text-white"
+                                href="<%= base %>/login.jsp">내 계정</a>
                         </nav>
                     </div>
                 </header>
@@ -202,13 +241,28 @@ if (!returnQuery.isEmpty() && returnId != null && returnId.matches("[1-9][0-9]{0
 }
 %>
                         <nav id="account-tabs" class="flex border-b border-black/10" aria-label="계정 메뉴">
-                            <a class="auth-tab text-center <%= signupPage ? "" : "active" %>" href="<%= base %>/login.jsp<%= returnQuery %>">로그인</a>
-                            <a class="auth-tab text-center <%= signupPage ? "active" : "" %>" href="<%= base %>/signup.jsp<%= returnQuery %>">회원가입</a>
+                            <a
+                                class="auth-tab text-center <%= signupPage ? "" : "active" %>"
+                                href="<%= base %>/login.jsp<%= returnQuery %>">로그인</a>
+                            <a
+                                class="auth-tab text-center <%= signupPage ? "active" : "" %>"
+                                href="<%= base %>/signup.jsp<%= returnQuery %>">회원가입</a>
                         </nav>
                         <form id="account-form" data-action="<%= signupPage ? "signup" : "login" %>" class="mt-6 space-y-3">
-                            <label class="input-label">이메일<input type="email" maxLength="254" autoComplete="email" required="" name="email"/>
+                            <label class="input-label">이메일<input
+                                type="email"
+                                maxLength="254"
+                                autoComplete="email"
+                                required=""
+                                name="email"/>
                             </label>
-                            <label class="input-label">비밀번호<input type="password" minLength="8" maxLength="128" autocomplete="<%= signupPage ? "new-password" : "current-password" %>" required="" name="password"/>
+                            <label class="input-label">비밀번호<input
+                                type="password"
+                                minLength="8"
+                                maxLength="128"
+                                autocomplete="<%= signupPage ? "new-password" : "current-password" %>"
+                                required=""
+                                name="password"/>
                             </label>
                             <% if (signupPage) { %>
                             <label class="input-label">비밀번호 확인<input type="password" name="confirmation" autocomplete="new-password" required>
@@ -216,7 +270,8 @@ if (!returnQuery.isEmpty() && returnId != null && returnId.matches("[1-9][0-9]{0
                             <% } %>
                             <button
                                 id="account-submit"
-                                class="h-12 w-full rounded-lg bg-violet-600 text-sm font-extrabold text-white transition hover:bg-violet-500 disabled:opacity-50"><%= signupPage ? "회원가입 완료" : "로그인" %></button>
+                                class="h-12 w-full rounded-lg bg-violet-600 text-sm font-extrabold text-white
+                                    transition hover:bg-violet-500 disabled:opacity-50"><%= signupPage ? "회원가입 완료" : "로그인" %></button>
                         </form>
                         <div id="account-signed-in" hidden class="space-y-4">
                             <p id="account-email">
@@ -231,7 +286,9 @@ if (!returnQuery.isEmpty() && returnId != null && returnId.matches("[1-9][0-9]{0
             <footer class="border-t border-black/5 bg-[#faf9f6] px-5 pb-10 pt-14 lg:px-9">
                 <div class="mx-auto grid max-w-[1440px] gap-10 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
                     <div>
-                        <a href="<%= base %>/home.jsp" class="flex items-center gap-2 text-lg font-black">
+                        <a
+                            href="<%= base %>/home.jsp"
+                            class="flex items-center gap-2 text-lg font-black">
                             <span class="h-6 w-6 rotate-45 rounded-[7px] bg-gradient-to-br from-violet-500 to-[#ff4f7b]"></span>MOEBOX
                         </a>
                         <p class="mt-5 max-w-xs text-xs leading-6 text-black/60">게임과 애니메이션을 좋아하는 사람들을 위한 굿즈 편집숍.</p>
@@ -283,7 +340,9 @@ if (!returnQuery.isEmpty() && returnId != null && returnId.matches("[1-9][0-9]{0
             <div
                 id="toast"
                 role="status"
-                class="fixed bottom-6 left-1/2 z-[60] -translate-x-1/2 rounded-full bg-white px-5 py-3 text-xs font-bold text-[#101118] shadow-2xl transition-all pointer-events-none translate-y-4 opacity-0">
+                class="fixed bottom-6 left-1/2 z-[60] -translate-x-1/2 rounded-full bg-white px-5
+                    py-3 text-xs font-bold text-[#101118] shadow-2xl transition-all
+                    pointer-events-none translate-y-4 opacity-0">
             </div>
         </div>
     </body>

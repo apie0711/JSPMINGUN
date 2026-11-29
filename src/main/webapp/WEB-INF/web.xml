@@ -4,6 +4,19 @@
          xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee http://xmlns.jcp.org/xml/ns/javaee/web-app_4_0.xsd"
          version="4.0">
     <display-name>MOEBOX</display-name>
+    <servlet>
+        <servlet-name>community</servlet-name>
+        <jsp-file>/community.jsp</jsp-file>
+        <multipart-config>
+            <max-file-size>4194304</max-file-size>
+            <max-request-size>23068672</max-request-size>
+            <file-size-threshold>0</file-size-threshold>
+        </multipart-config>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>community</servlet-name>
+        <url-pattern>/community.jsp</url-pattern>
+    </servlet-mapping>
     <welcome-file-list>
         <welcome-file>index.jsp</welcome-file>
     </welcome-file-list>
