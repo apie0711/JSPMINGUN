@@ -1,0 +1,144 @@
+.community-page {
+  min-height: 100vh;
+  background: #faf9f6;
+  color: #191820;
+}
+.community-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem max(1rem, calc((100vw - 900px) / 2));
+  background: white;
+  border-bottom: 1px solid #e9e3ef;
+}
+.community-logo {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #6845c2;
+}
+.community-main {
+  max-width: 900px;
+  margin: auto;
+  padding: 2rem 1rem 4rem;
+}
+.community-tabs,
+.community-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: baseline;
+}
+.community-tabs {
+  border-bottom: 1px solid #e9e3ef;
+  margin-bottom: 1.5rem;
+}
+.community-tabs a {
+  padding: 0.7rem 0.9rem;
+}
+.community-tabs [aria-current] {
+  color: #603bb4;
+  border-bottom: 3px solid currentColor;
+  font-weight: 700;
+}
+.community-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.25rem;
+}
+.community-main h1 {
+  font-size: clamp(2rem, 5vw, 3rem);
+  overflow-wrap: anywhere;
+}
+.community-main h2 {
+  font-size: 1.6rem;
+}
+.community-card,
+.community-list li,
+.community-comment {
+  background: white;
+  border: 1px solid #e9e3ef;
+  border-radius: 12px;
+}
+.community-card,
+.community-comment {
+  padding: clamp(1rem, 4vw, 1.5rem);
+}
+.community-list {
+  display: grid;
+  gap: 0.65rem;
+  margin-bottom: 1rem;
+}
+.community-list a {
+  display: grid;
+  gap: 0.3rem;
+  padding: 1rem;
+  overflow-wrap: anywhere;
+}
+.community-list a:hover {
+  background: #f8f5ff;
+  border-radius: inherit;
+}
+.community-meta {
+  font-size: 0.85rem;
+  color: #60576b;
+}
+.community-rating {
+  color: #603bb4;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.community-body {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.65;
+  margin-block: 0.75rem;
+}
+.community-actions a,
+.community-actions button,
+.community-actions summary,
+.community-back,
+.community-login {
+  color: #603bb4;
+  cursor: pointer;
+}
+.community-actions .primary-button {
+  color: white;
+}
+.community-comments {
+  display: grid;
+  gap: 0.8rem;
+  margin-top: 1.5rem;
+}
+.community-form {
+  display: grid;
+  gap: 0.8rem;
+  margin-block: 1rem;
+}
+.community-form label {
+  display: grid;
+  gap: 0.3rem;
+  font-weight: 600;
+}
+.community-form input,
+.community-form select,
+.community-form textarea {
+  border: 1px solid #cdc3d8;
+  border-radius: 8px;
+  padding: 0.65rem;
+  background: white;
+  width: 100%;
+}
+.community-form .primary-button {
+  justify-self: start;
+}
+.community-back {
+  display: inline-block;
+  margin-top: 1.5rem;
+}
+.community-error {
+  color: #8d2742;
+  margin-block: 1rem;
+}

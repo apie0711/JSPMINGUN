@@ -1,44 +1,72 @@
-:root { --site-nav-height: 104px; }
-html { scroll-padding-top: var(--site-nav-height); }
-body { padding-top: var(--site-nav-height); }
-.site-top { position: fixed; inset: 0 0 auto; z-index: 40; }
-.site-top > div:first-child { height: 32px; display: flex; align-items: center; justify-content: center; }
-.site-header { position: relative; }
-.site-header a.icon-button { text-decoration: none; }
-.site-header .nav-link:first-child:not([aria-current]):not(:hover)::after { transform: scaleX(0); }
-.site-header .nav-link[aria-current] { color: #191820; }
-.site-header .nav-link[aria-current]::after { transform: scaleX(1); }
-#mobile-menu [aria-current] { background: #f0e8ff; color: #603bb4; }
-#mobile-menu { max-height: calc(100dvh - var(--site-nav-height)); overflow-y: auto; }
-#search-input { min-width: 0; }
-#new, #category, #exclusive { scroll-margin-top: 0; }
-.category-card { display: block; }
-body[data-page="categories"] #category,
-body[data-page="new"] #new,
-body[data-page="best"] #new { min-height: 55vh; }
-.standalone-account, .standalone-cart { min-height: 57vh; max-width: 960px; margin: 0 auto; padding: clamp(2rem, 7vw, 5rem) 1rem; }
-.cart-content { border: 1px solid #e9e3ef; background: white; border-radius: 1rem; overflow: hidden; }
-#cart-lines:has(.place-items-center) { min-height: 9rem; display: grid; }
-.site-info { max-width: 1050px; margin: auto; padding: clamp(2rem, 6vw, 4rem) 1.25rem; min-height: 55vh; }
-.site-info h1 { font-size: clamp(2rem, 5vw, 3.4rem); margin-bottom: 1rem; }
-.site-info article { background: #fff; border: 1px solid #e9e3ef; padding: 1.4rem; border-radius: 12px; margin-block: 1rem; }
-.site-info h2 { font-size: 1.2rem; font-weight: 700; margin-bottom: .4rem; }
-.site-info p { color: #60576b; }
-
-.product-photo-link { position: absolute; inset: 0; }
-.product-photo-link:focus-visible { outline: 3px solid #a78bfa; outline-offset: -4px; }
-.product-card [data-like], .product-card [data-add] { z-index: 1; }
-.product-card h3 a:hover { text-decoration: underline; }
-.detail-back { display:inline-block; margin-bottom: 1.5rem; color: #603bb4; }
-.product-detail { display: grid; gap: 2rem; align-items: start; }
-.product-detail img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 1rem; }
-.product-detail .detail-price { margin: 0 0 1.5rem; font-size: 1.4rem; }
-.detail-price del { margin-left: .75rem; font-size: 1rem; color: #60576b; }
-@media (min-width: 768px) {
-    .product-detail { grid-template-columns: 1fr 1fr; }
+:root {
+  --site-nav-height: 104px;
 }
-#checkout-button:disabled { opacity: .45; cursor: not-allowed; }
-.checkout-complete { margin: auto; width: min(26rem, calc(100% - 2rem)); padding: 2rem; border-radius: 1rem; background: white; }
-.checkout-complete::backdrop { background: rgb(25 24 32 / 60%); }
-.checkout-complete h2 { font-size: 2rem; margin-bottom: .6rem; }
-.checkout-complete p { margin-top: .4rem; }
+html {
+  scroll-padding-top: var(--site-nav-height);
+}
+body {
+  padding-top: var(--site-nav-height);
+}
+.site-top {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 40;
+}
+.site-top > div:first-child {
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.site-header {
+  position: relative;
+}
+.site-header a.icon-button {
+  text-decoration: none;
+}
+.site-header .nav-link:first-child:not([aria-current]):not(:hover)::after {
+  transform: scaleX(0);
+}
+.site-header .nav-link[aria-current] {
+  color: #191820;
+}
+.site-header .nav-link[aria-current]::after {
+  transform: scaleX(1);
+}
+#mobile-menu [aria-current] {
+  background: #f0e8ff;
+  color: #603bb4;
+}
+#mobile-menu {
+  max-height: calc(100dvh - var(--site-nav-height));
+  overflow-y: auto;
+}
+#search-input {
+  min-width: 0;
+}
+
+.site-info {
+  max-width: 1050px;
+  margin: auto;
+  padding: clamp(2rem, 6vw, 4rem) 1.25rem;
+  min-height: 55vh;
+}
+.site-info h1 {
+  font-size: clamp(2rem, 5vw, 3.4rem);
+  margin-bottom: 1rem;
+}
+.site-info article {
+  background: #fff;
+  border: 1px solid #e9e3ef;
+  padding: 1.4rem;
+  border-radius: 12px;
+  margin-block: 1rem;
+}
+.site-info h2 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin-bottom: 0.4rem;
+}
+.site-info p {
+  color: #60576b;
+}

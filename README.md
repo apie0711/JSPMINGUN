@@ -43,3 +43,5 @@ JSP가 MySQL에서 읽은 상품으로 페이지를 렌더링한다. 검색과 �
 `index.jsp`는 `home.jsp`로 연결하고 `new.jsp`, `best.jsp`, `categories.jsp`, `collection.jsp`, `events.jsp`, `community.jsp`는 각각 별도 화면이다. 로그인·회원가입·장바구니·상품 관리는 각각 `login.jsp`, `signup.jsp`, `cart.jsp`, `admin.jsp`에서 열린다.
 
 상단 메뉴 마크업은 각 화면 JSP에 있다. 전체 메뉴를 바꿀 때는 각 화면에 같은 변경을 반영한다. 상품 목록의 베스트 및 한정판은 기존 시안의 추천 상품으로 구성된다.
+
+화면별 스타일은 `src/main/webapp/assets/pages/`에서 JSP와 같은 이름의 CSS를 수정한다. 공통 메뉴는 `site.css`, 공통 상품 카드 스타일은 `catalog.css`에 있다.

@@ -65,129 +65,221 @@ if ("new".equals(activePage)) {
 %>
 <!doctype html>
 <html lang="ko">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title><%= pageTitle %> | 모에박스</title>
-    <link rel="icon" href="<%= base %>/assets/favicon.png">
-    <link rel="stylesheet" href="<%= base %>/assets/store.css">
-    <link rel="stylesheet" href="<%= base %>/assets/site.css">
-    <script src="<%= base %>/assets/navigation.js" defer></script>
-    <script src="<%= base %>/assets/store.js" defer></script>
-</head>
-<body data-context="<%= base %>" data-page="<%= activePage %>">
-<div class="min-h-screen bg-[#faf9f6] text-[#191820] selection:bg-violet-200 selection:text-violet-950">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title><%= pageTitle %> | 모에박스</title>
+        <link rel="icon" href="<%= base %>/assets/favicon.png">
+        <link rel="stylesheet" href="<%= base %>/assets/store.css">
+        <link rel="stylesheet" href="<%= base %>/assets/site.css">
+        <link rel="stylesheet" href="<%= base %>/assets/pages/admin.css">
+        <script src="<%= base %>/assets/navigation.js" defer></script>
+        <script src="<%= base %>/assets/store.js" defer></script>
+    </head>
+    <body data-context="<%= base %>" data-page="<%= activePage %>">
+        <div class="min-h-screen bg-[#faf9f6] text-[#191820] selection:bg-violet-200 selection:text-violet-950">
 
-<%
+            <%
 String[][] navLinks = {
     {"new", "new.jsp", "NEW"}, {"best", "best.jsp", "BEST"},
     {"categories", "categories.jsp", "카테고리"}, {"collection", "collection.jsp", "한정판"},
     {"events", "events.jsp", "이벤트"}, {"community", "community.jsp", "커뮤니티"}
 };
 %>
-<div class="site-top">
-<div class="bg-[#7254d8] px-4 py-2 text-center text-[11px] font-bold tracking-[0.08em] text-white md:text-xs">신규 회원 가입 시 3,000원 쿠폰 즉시 지급<span class="mx-3 inline-block h-3 w-px bg-white/35 align-middle"></span>5만원 이상 무료배송</div>
-<header class="site-header border-b border-black/6 bg-[#faf9f6]/88 backdrop-blur-xl">
-    <div class="mx-auto flex h-[72px] max-w-[1440px] items-center px-5 lg:px-9">
-        <button class="mr-4 lg:hidden" type="button" id="menu-toggle" aria-controls="mobile-menu" aria-expanded="false" aria-label="메뉴 열기"><svg class="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button>
-        <a href="<%= base %>/home.jsp" class="group flex shrink-0 items-center gap-2" aria-label="모에박스 홈"><span class="grid h-8 w-8 rotate-45 place-items-center rounded-[9px] bg-gradient-to-br from-violet-500 to-[#ff6f8d] shadow-[0_7px_20px_rgba(114,84,216,.24)]"><span class="-rotate-45 text-[10px] font-black text-white">M</span></span><span class="text-xl font-black tracking-[-0.04em]">MOEBOX</span></a>
-        <nav class="ml-14 hidden items-center gap-8 text-sm font-semibold text-black/55 lg:flex" aria-label="주 메뉴">
-            <% for (String[] link : navLinks) { %>
-                <a class="nav-link" href="<%= base %>/<%= link[1] %>" <%= activePage.equals(link[0]) ? "aria-current=\"page\"" : "" %>><%= link[2] %></a>
-            <% } %>
-        </nav>
-        <div class="ml-auto flex items-center gap-1 sm:gap-2">
-            <button class="icon-button" type="button" id="search-toggle" aria-controls="search-panel" aria-expanded="false" aria-label="검색"><svg class="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg></button>
-            <a class="icon-button hidden sm:grid" href="<%= base %>/login.jsp" aria-label="내 계정"><svg class="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4.5 21a7.5 7.5 0 0 1 15 0"></path></svg></a>
-            <a class="icon-button relative" href="<%= base %>/cart.jsp" aria-label="장바구니"><svg class="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 13H6L5 8Z"></path><path d="M9 10V6a3 3 0 0 1 6 0v4"></path></svg><span id="cart-badge" hidden class="absolute right-0.5 top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-[#ff5475] px-1 text-[9px] font-black"></span></a>
+            <div class="site-top">
+                <div class="bg-[#7254d8] px-4 py-2 text-center text-[11px] font-bold tracking-[0.08em] text-white md:text-xs">신규 회원 가입 시 3,000원 쿠폰 즉시 지급<span class="mx-3 inline-block h-3 w-px bg-white/35 align-middle"></span>5만원 이상 무료배송</div>
+                <header class="site-header border-b border-black/6 bg-[#faf9f6]/88 backdrop-blur-xl">
+                    <div class="mx-auto flex h-[72px] max-w-[1440px] items-center px-5 lg:px-9">
+                        <button
+                            class="mr-4 lg:hidden"
+                            type="button"
+                            id="menu-toggle"
+                            aria-controls="mobile-menu"
+                            aria-expanded="false"
+                            aria-label="메뉴 열기"><svg
+                            class=""
+                            width="20"
+                            height="20"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg></button>
+                        <a href="<%= base %>/home.jsp" class="group flex shrink-0 items-center gap-2" aria-label="모에박스 홈"><span class="grid h-8 w-8 rotate-45 place-items-center rounded-[9px] bg-gradient-to-br from-violet-500 to-[#ff6f8d] shadow-[0_7px_20px_rgba(114,84,216,.24)]"><span class="-rotate-45 text-[10px] font-black text-white">M</span></span><span class="text-xl font-black tracking-[-0.04em]">MOEBOX</span></a>
+                        <nav class="ml-14 hidden items-center gap-8 text-sm font-semibold text-black/55 lg:flex" aria-label="주 메뉴">
+                            <% for (String[] link : navLinks) { %>
+                            <a class="nav-link" href="<%= base %>/<%= link[1] %>" <%= activePage.equals(link[0]) ? "aria-current=\"page\"" : "" %>><%= link[2] %></a>
+                            <% } %>
+                        </nav>
+                        <div class="ml-auto flex items-center gap-1 sm:gap-2">
+                            <button
+                                class="icon-button"
+                                type="button"
+                                id="search-toggle"
+                                aria-controls="search-panel"
+                                aria-expanded="false"
+                                aria-label="검색"><svg
+                                class=""
+                                width="20"
+                                height="20"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.8"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg></button>
+                            <a class="icon-button hidden sm:grid" href="<%= base %>/login.jsp" aria-label="내 계정"><svg
+                                class=""
+                                width="20"
+                                height="20"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.8"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4.5 21a7.5 7.5 0 0 1 15 0"></path></svg></a>
+                            <a class="icon-button relative" href="<%= base %>/cart.jsp" aria-label="장바구니"><svg
+                                class=""
+                                width="20"
+                                height="20"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.8"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                aria-hidden="true"><path d="M5 8h14l-1 13H6L5 8Z"></path><path d="M9 10V6a3 3 0 0 1 6 0v4"></path></svg><span
+                                id="cart-badge"
+                                hidden
+                                class="absolute right-0.5 top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-[#ff5475] px-1 text-[9px] font-black"></span></a>
+                        </div>
+                    </div>
+                    <div
+                        id="search-panel"
+                        hidden
+                        class="absolute left-0 right-0 top-full border-y border-black/8 bg-white p-4 shadow-xl">
+                        <form
+                            method="get"
+                            action="<%= base %>/new.jsp"
+                            class="mx-auto flex max-w-2xl items-center gap-3 rounded-xl border border-black/8 bg-[#f6f4f0] px-4">
+                            <input
+                                name="q"
+                                id="search-input"
+                                maxlength="120"
+                                aria-label="상품 검색"
+                                class="h-12 flex-1 bg-transparent text-sm outline-none placeholder:text-black/30"
+                                placeholder="찾고 싶은 굿즈를 검색해보세요">
+                            <button class="text-xs font-bold text-violet-400">검색</button>
+                        </form>
+                    </div>
+                    <div id="mobile-menu" hidden class="border-t border-black/8 bg-white px-5 py-5 lg:hidden">
+                        <nav class="grid gap-1 text-sm font-bold" aria-label="모바일 주 메뉴">
+                            <% for (String[] link : navLinks) { %>
+                            <a class="rounded-lg px-3 py-3 hover:bg-black/5" href="<%= base %>/<%= link[1] %>" <%= activePage.equals(link[0]) ? "aria-current=\"page\"" : "" %>><%= link[2] %></a>
+                            <% } %>
+                            <a class="mt-2 rounded-lg bg-[#191820] px-3 py-3 text-left text-white" href="<%= base %>/login.jsp">내 계정</a>
+                        </nav>
+                    </div>
+                </header>
+            </div>
+            <main id="main-content">
+                <details open id="admin" class="store-admin"><summary>상품 관리</summary>
+                    <form id="admin-form" class="admin-form">
+                        <input type="hidden" name="id" value="0">
+                        <label>관리자 키<input type="password" name="key" autocomplete="off" required="" value=""/>
+                        </label>
+                        <label>상품명<input name="name" required maxlength="120" value=""/>
+                        </label>
+                        <label>카테고리<select name="kind" required>
+                                <option value="" selected="">선택</option><option>아크릴 굿즈</option><option>키링</option><option>포토카드</option><option>데스크 매트</option>
+                            </select>
+                        </label>
+                        <label>판매가<input type="number" name="price" min="1" max="2147483647" required="" value=""/>
+                        </label>
+                        <label>정가 (선택)<input type="number" name="oldPrice" min="0" max="2147483647" value=""/>
+                        </label>
+                        <div class="admin-actions">
+                            <button id="admin-save" class="primary-button">상품 등록</button>
+                            <button id="admin-cancel" type="button" hidden>수정 취소</button>
+                        </div>
+                    </form>
+                    <p id="admin-status" role="status">
+                    </p>
+                    <ul>
+                        <% for (Product product : products) { %>
+                        <li data-admin-id="<%= product.id %>" data-name="<%= escape(product.name) %>" data-kind="<%= escape(product.kind) %>" data-price="<%= product.price %>" data-old-price="<%= product.oldPrice %>">
+                            <span>
+                                <%= escape(product.name) %> · <%= price(product.price) %></span>
+                            <div class="admin-actions">
+                                <button type="button" data-edit>수정</button>
+                                <button type="button" data-delete>삭제</button>
+                            </div>
+                        </li>
+                        <% } %>
+                    </ul>
+                </details>
+            </main>
+            <footer class="border-t border-black/5 bg-[#faf9f6] px-5 pb-10 pt-14 lg:px-9">
+                <div class="mx-auto grid max-w-[1440px] gap-10 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
+                    <div>
+                        <a href="<%= base %>/home.jsp" class="flex items-center gap-2 text-lg font-black">
+                            <span class="h-6 w-6 rotate-45 rounded-[7px] bg-gradient-to-br from-violet-500 to-[#ff4f7b]"></span>MOEBOX
+                        </a>
+                        <p class="mt-5 max-w-xs text-xs leading-6 text-black/60">게임과 애니메이션을 좋아하는 사람들을 위한 굿즈 편집숍.</p>
+                    </div>
+                    <nav aria-label="쇼핑 메뉴">
+                        <p class="text-[11px] font-black tracking-[.16em]">SHOP</p>
+                        <ul class="mt-5 space-y-3 text-xs text-black/60">
+                            <li>
+                                <a href="<%= base %>/new.jsp">신상품</a>
+                            </li>
+                            <li>
+                                <a href="<%= base %>/best.jsp">베스트</a>
+                            </li>
+                            <li>
+                                <a href="<%= base %>/collection.jsp">한정판</a>
+                            </li>
+                            <li>
+                                <a href="<%= base %>/events.jsp">이벤트</a>
+                            </li>
+                        </ul>
+                    </nav>
+                    <nav aria-label="커뮤니티 메뉴">
+                        <p class="text-[11px] font-black tracking-[.16em]">COMMUNITY</p>
+                        <ul class="mt-5 space-y-3 text-xs text-black/60">
+                            <li>
+                                <a href="<%= base %>/community.jsp">자유게시판</a>
+                            </li>
+                            <li>
+                                <a href="<%= base %>/community.jsp?kind=review">상품 후기</a>
+                            </li>
+                        </ul>
+                    </nav>
+                    <nav aria-label="사이트 안내">
+                        <p class="text-[11px] font-black tracking-[.16em]">ABOUT</p>
+                        <ul class="mt-5 space-y-3 text-xs text-black/60">
+                            <li>
+                                <a href="<%= base %>/support.jsp">쇼핑몰 안내</a>
+                            </li>
+                            <li>
+                                <a href="<%= base %>/login.jsp">내 계정</a>
+                            </li>
+                            <li>
+                                <a href="<%= base %>/admin.jsp">상품 관리</a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+            </footer>
+            <div
+                id="toast"
+                role="status"
+                class="fixed bottom-6 left-1/2 z-[60] -translate-x-1/2 rounded-full bg-white px-5 py-3 text-xs font-bold text-[#101118] shadow-2xl transition-all pointer-events-none translate-y-4 opacity-0">
+            </div>
         </div>
-    </div>
-    <div id="search-panel" hidden class="absolute left-0 right-0 top-full border-y border-black/8 bg-white p-4 shadow-xl">
-        <form method="get" action="<%= base %>/new.jsp" class="mx-auto flex max-w-2xl items-center gap-3 rounded-xl border border-black/8 bg-[#f6f4f0] px-4">
-            <input name="q" id="search-input" maxlength="120" aria-label="상품 검색" class="h-12 flex-1 bg-transparent text-sm outline-none placeholder:text-black/30" placeholder="찾고 싶은 굿즈를 검색해보세요">
-            <button class="text-xs font-bold text-violet-400">검색</button>
-        </form>
-    </div>
-    <div id="mobile-menu" hidden class="border-t border-black/8 bg-white px-5 py-5 lg:hidden">
-        <nav class="grid gap-1 text-sm font-bold" aria-label="모바일 주 메뉴">
-            <% for (String[] link : navLinks) { %>
-                <a class="rounded-lg px-3 py-3 hover:bg-black/5" href="<%= base %>/<%= link[1] %>" <%= activePage.equals(link[0]) ? "aria-current=\"page\"" : "" %>><%= link[2] %></a>
-            <% } %>
-            <a class="mt-2 rounded-lg bg-[#191820] px-3 py-3 text-left text-white" href="<%= base %>/login.jsp">내 계정</a>
-        </nav>
-    </div>
-</header>
-</div>
-<main id="main-content">
-<details open id="admin" class="store-admin"><summary>상품 관리</summary>
-<form id="admin-form" class="admin-form"><input type="hidden" name="id" value="0">
-<label>관리자 키<input type="password" name="key" autocomplete="off" required="" value=""/>
-</label>
-<label>상품명<input name="name" required maxlength="120" value=""/>
-</label>
-<label>카테고리<select name="kind" required><option value="" selected="">선택</option><option>아크릴 굿즈</option><option>키링</option><option>포토카드</option><option>데스크 매트</option></select>
-</label>
-<label>판매가<input type="number" name="price" min="1" max="2147483647" required="" value=""/>
-</label>
-<label>정가 (선택)<input type="number" name="oldPrice" min="0" max="2147483647" value=""/>
-</label>
-<div class="admin-actions">
-<button id="admin-save" class="primary-button">상품 등록</button>
-<button id="admin-cancel" type="button" hidden>수정 취소</button>
-</div>
-</form>
-<p id="admin-status" role="status">
-</p>
-<ul>
-<% for (Product product : products) { %>
-<li data-admin-id="<%= product.id %>" data-name="<%= escape(product.name) %>" data-kind="<%= escape(product.kind) %>" data-price="<%= product.price %>" data-old-price="<%= product.oldPrice %>">
-  <span>
-<%= escape(product.name) %> · <%= price(product.price) %></span>
-  <div class="admin-actions">
-<button type="button" data-edit>수정</button>
-<button type="button" data-delete>삭제</button>
-</div>
-</li>
-<% } %>
-</ul>
-</details>
-</main>
-<footer class="border-t border-black/5 bg-[#faf9f6] px-5 pb-10 pt-14 lg:px-9">
-    <div class="mx-auto grid max-w-[1440px] gap-10 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
-        <div>
-            <a href="<%= base %>/home.jsp" class="flex items-center gap-2 text-lg font-black">
-                <span class="h-6 w-6 rotate-45 rounded-[7px] bg-gradient-to-br from-violet-500 to-[#ff4f7b]"></span>MOEBOX
-            </a>
-            <p class="mt-5 max-w-xs text-xs leading-6 text-black/60">게임과 애니메이션을 좋아하는 사람들을 위한 굿즈 편집숍.</p>
-        </div>
-        <nav aria-label="쇼핑 메뉴">
-            <p class="text-[11px] font-black tracking-[.16em]">SHOP</p>
-            <ul class="mt-5 space-y-3 text-xs text-black/60">
-                <li><a href="<%= base %>/new.jsp">신상품</a></li>
-                <li><a href="<%= base %>/best.jsp">베스트</a></li>
-                <li><a href="<%= base %>/collection.jsp">한정판</a></li>
-                <li><a href="<%= base %>/events.jsp">이벤트</a></li>
-            </ul>
-        </nav>
-        <nav aria-label="커뮤니티 메뉴">
-            <p class="text-[11px] font-black tracking-[.16em]">COMMUNITY</p>
-            <ul class="mt-5 space-y-3 text-xs text-black/60">
-                <li><a href="<%= base %>/community.jsp">자유게시판</a></li>
-                <li><a href="<%= base %>/community.jsp?kind=review">상품 후기</a></li>
-            </ul>
-        </nav>
-        <nav aria-label="사이트 안내">
-            <p class="text-[11px] font-black tracking-[.16em]">ABOUT</p>
-            <ul class="mt-5 space-y-3 text-xs text-black/60">
-                <li><a href="<%= base %>/support.jsp">쇼핑몰 안내</a></li>
-                <li><a href="<%= base %>/login.jsp">내 계정</a></li>
-                <li><a href="<%= base %>/admin.jsp">상품 관리</a></li>
-            </ul>
-        </nav>
-    </div>
-</footer>
-<div id="toast" role="status" class="fixed bottom-6 left-1/2 z-[60] -translate-x-1/2 rounded-full bg-white px-5 py-3 text-xs font-bold text-[#101118] shadow-2xl transition-all pointer-events-none translate-y-4 opacity-0">
-</div>
-</div>
-</body>
+    </body>
 </html>

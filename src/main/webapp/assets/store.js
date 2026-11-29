@@ -1,280 +1,338 @@
-'use strict';
-
-const byId = (id) => document.getElementById(id);
-const context = document.body.dataset.context;
-const cards = [...document.querySelectorAll('[data-product-id]')];
-const products = new Map(cards.map((card) => [Number(card.dataset.productId), card.dataset]));
-const money = new Intl.NumberFormat('ko-KR');
-
-async function request(resource, { method = 'GET', body, key, id } = {}) {
-  const endpoint = context + '/api/' + resource + '.jsp';
-  const url = id ? endpoint + '?id=' + encodeURIComponent(id) : endpoint;
-  const headers = { Accept: 'application/json' };
-  if (body) headers['Content-Type'] = 'application/json';
-  if (key) headers['X-Admin-Key'] = key;
-
-  const response = await fetch(url, {
-    method,
-    headers,
+"use strict";
+var byId = function (id) {
+  return document.getElementById(id);
+};
+var context = document.body.dataset.context;
+var cards = Array.from(document.querySelectorAll("[data-product-id]"));
+var products = new Map(
+  cards.map(function (card) {
+    return [Number(card.dataset.productId), card.dataset];
+  })
+);
+var money = new Intl.NumberFormat("ko-KR");
+function request(resource, options) {
+  var endpoint = context + "/api/" + resource + ".jsp";
+  var url = options && options.id ? endpoint + "?id=" + encodeURIComponent(options.id) : endpoint;
+  var headers = { Accept: "application/json" };
+  var body = options && options.body;
+  if (body) headers["Content-Type"] = "application/json";
+  if (options && options.key) headers["X-Admin-Key"] = options.key;
+  return fetch(url, {
+    method: (options && options.method) || "GET",
+    headers: headers,
     body: body ? JSON.stringify(body) : undefined,
+  }).then(function (response) {
+    return response
+      .json()
+      .catch(function () {
+        return null;
+      })
+      .then(function (data) {
+        if (!response.ok || data === null) {
+          throw new Error((data && data.error) || "요청을 처리할 수 없어요.");
+        }
+        return data;
+      });
   });
-  const data = await response.json().catch(() => null);
-  if (!response.ok || data === null) {
-    throw new Error(data?.error || '요청을 처리할 수 없어요.');
-  }
-  return data;
 }
-
-document.querySelectorAll('[data-like]').forEach((button) => {
-  button.addEventListener('click', () => {
-    const liked = button.getAttribute('aria-pressed') === 'true';
-    button.setAttribute('aria-pressed', String(!liked));
-    button.setAttribute('aria-label', liked ? '찜하기' : '찜 취소');
+document.querySelectorAll("[data-like]").forEach(function (button) {
+  button.addEventListener("click", function () {
+    var liked = button.getAttribute("aria-pressed") === "true";
+    button.setAttribute("aria-pressed", String(!liked));
+    button.setAttribute("aria-label", liked ? "찜하기" : "찜 취소");
   });
 });
-
-let toastTimer;
+var toastTimer;
 function announce(message) {
-  const toast = byId('toast');
+  var toast = byId("toast");
   toast.textContent = message;
-  toast.classList.add('is-visible');
+  toast.classList.add("is-visible");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toast.classList.remove('is-visible'), 1800);
+  toastTimer = setTimeout(function () {
+    return toast.classList.remove("is-visible");
+  }, 1800);
 }
-
-const cartPanel = byId('cart-panel');
-const cartLines = byId('cart-lines');
-const checkoutButton = byId('checkout-button');
-let cartQueue = Promise.resolve();
-let checkoutPending = false;
-let canCheckout = false;
-
+var cartPanel = byId("cart-panel");
+var cartLines = byId("cart-lines");
+var checkoutButton = byId("checkout-button");
+var cartQueue = Promise.resolve();
+var checkoutPending = false;
+var canCheckout = false;
 function updateCheckoutButton() {
   if (checkoutButton) checkoutButton.disabled = checkoutPending || !canCheckout;
 }
-
 function drawCart(cart) {
   if (!cartPanel) {
-    updateCartBadge(Object.values(cart).reduce((sum, n) => sum + n, 0));
+    updateCartBadge(
+      Object.values(cart).reduce(function (sum, n) {
+        return sum + n;
+      }, 0)
+    );
     return;
   }
-  const fragment = document.createDocumentFragment();
-  let count = 0;
-  let total = 0;
-  for (const [id, quantity] of Object.entries(cart)) {
-    const product = products.get(Number(id));
-    if (!product) continue;
+  var fragment = document.createDocumentFragment();
+  var count = 0;
+  var total = 0;
+  var _loop_1 = function (id, quantity) {
+    var product = products.get(Number(id));
+    if (!product) return "continue";
     count += quantity;
     total += Number(product.price) * quantity;
-
-    const line = byId('cart-template').content.cloneNode(true);
-    const image = line.querySelector('[data-cart-image]');
-    image.src = context + '/assets/neon-heroes.png';
+    var line = byId("cart-template").content.cloneNode(true);
+    var image = line.querySelector("[data-cart-image]");
+    image.src = context + "/assets/neon-heroes.png";
     image.style.objectPosition = product.pos;
-    line.querySelector('[data-cart-kind]').textContent = product.kind;
-    line.querySelector('[data-cart-name]').textContent = product.name;
-    line.querySelector('[data-cart-price]').textContent = money.format(product.price) + '원';
-    line.querySelector('[data-cart-quantity]').textContent = quantity;
-    line.querySelectorAll('[data-change]').forEach((button) => {
+    line.querySelector("[data-cart-kind]").textContent = product.kind;
+    line.querySelector("[data-cart-name]").textContent = product.name;
+    line.querySelector("[data-cart-price]").textContent = money.format(product.price) + "원";
+    line.querySelector("[data-cart-quantity]").textContent = quantity;
+    line.querySelectorAll("[data-change]").forEach(function (button) {
       button.dataset.cartId = id;
     });
     fragment.append(line);
+  };
+  for (var _i = 0, _a = Object.entries(cart); _i < _a.length; _i++) {
+    var _b = _a[_i],
+      id = _b[0],
+      quantity = _b[1];
+    _loop_1(id, quantity);
   }
   if (!count) {
-    fragment.append(byId('empty-cart-template').content.cloneNode(true));
+    fragment.append(byId("empty-cart-template").content.cloneNode(true));
   }
   cartLines.replaceChildren(fragment);
-  byId('cart-count').textContent = count;
+  byId("cart-count").textContent = count;
   updateCartBadge(count);
-  byId('cart-total').textContent = money.format(total) + '원';
+  byId("cart-total").textContent = money.format(total) + "원";
   canCheckout = count > 0;
   updateCheckoutButton();
 }
-
-function queueCart(body, showMessage = false) {
-  cartQueue = cartQueue.then(async () => {
-    const cart = await request('cart', { method: body ? 'POST' : 'GET', body });
-    drawCart(cart);
-    if (showMessage) announce('상품을 장바구니에 담았어요');
-  }).catch((error) => {
-    if (body || cartPanel) announce(error.message);
-  });
+function queueCart(body, showMessage) {
+  if (showMessage === void 0) {
+    showMessage = false;
+  }
+  cartQueue = cartQueue
+    .then(function () {
+      return request("cart", { method: body ? "POST" : "GET", body: body });
+    })
+    .then(function (cart) {
+      drawCart(cart);
+      if (showMessage) announce("상품을 장바구니에 담았어요");
+    })
+    .catch(function (error) {
+      if (body || cartPanel) announce(error.message);
+    });
 }
-
-document.querySelectorAll('[data-add]').forEach((button) => {
-  button.addEventListener('click', () => {
-    queueCart({ id: Number(button.closest('[data-product-id]').dataset.productId), change: 1 }, true);
+document.querySelectorAll("[data-add]").forEach(function (button) {
+  button.addEventListener("click", function () {
+    queueCart(
+      { id: Number(button.closest("[data-product-id]").dataset.productId), change: 1 },
+      true
+    );
   });
 });
 if (cartPanel) {
-  cartLines.addEventListener('click', (event) => {
-    const button = event.target.closest('[data-change]');
-    if (button && !checkoutPending) queueCart({ id: Number(button.dataset.cartId), change: Number(button.dataset.change) });
+  cartLines.addEventListener("click", function (event) {
+    var button = event.target.closest("[data-change]");
+    if (button && !checkoutPending)
+      queueCart({ id: Number(button.dataset.cartId), change: Number(button.dataset.change) });
   });
-  checkoutButton.addEventListener('click', () => {
+  checkoutButton.addEventListener("click", function () {
     if (checkoutPending || !canCheckout) return;
-    const errorNotice = byId('checkout-error');
-    errorNotice.textContent = '';
+    var errorNotice = byId("checkout-error");
+    errorNotice.textContent = "";
     checkoutPending = true;
     updateCheckoutButton();
-
-    cartQueue = cartQueue.then(async () => {
-      const result = await request('cart', { method: 'POST', body: { action: 'checkout' } });
-      drawCart(result.cart);
-      byId('checkout-receipt').textContent = '상품 ' + result.itemCount + '개 · ' + money.format(result.total) + '원';
-      byId('checkout-complete').showModal();
-    }).catch((error) => {
-      errorNotice.textContent = error.message;
-    }).finally(() => {
-      checkoutPending = false;
-      updateCheckoutButton();
-    });
+    cartQueue = cartQueue
+      .then(function () {
+        return request("cart", { method: "POST", body: { action: "checkout" } });
+      })
+      .then(function (result) {
+        drawCart(result.cart);
+        byId("checkout-receipt").textContent =
+          "상품 " + result.itemCount + "개 · " + money.format(result.total) + "원";
+        byId("checkout-complete").showModal();
+      })
+      .catch(function (error) {
+        errorNotice.textContent = error.message;
+      })
+      .finally(function () {
+        checkoutPending = false;
+        updateCheckoutButton();
+      });
   });
-  cartQueue = request('products').then((items) => {
-    for (const product of items) products.set(product.id, product);
-  }).catch((error) => announce(error.message));
+  cartQueue = request("products")
+    .then(function (items) {
+      for (var _i = 0, items_1 = items; _i < items_1.length; _i++) {
+        var product = items_1[_i];
+        products.set(product.id, product);
+      }
+    })
+    .catch(function (error) {
+      return announce(error.message);
+    });
 }
 queueCart();
-
-const account = byId('account');
+var account = byId("account");
 if (account) initializeAccount();
-
 function initializeAccount() {
-  const accountForm = byId('account-form');
-  const accountTabs = byId('account-tabs');
-  const accountError = byId('account-error');
-  const accountSubmit = byId('account-submit');
-  const accountMode = accountForm.dataset.action;
-
+  var accountForm = byId("account-form");
+  var accountTabs = byId("account-tabs");
+  var accountError = byId("account-error");
+  var accountSubmit = byId("account-submit");
+  var accountMode = accountForm.dataset.action;
   function showAccountEmail(email) {
-    const signedIn = Boolean(email);
-    byId('account-email').textContent = email;
-    byId('account-signed-in').hidden = !signedIn;
+    var signedIn = Boolean(email);
+    byId("account-email").textContent = email;
+    byId("account-signed-in").hidden = !signedIn;
     accountTabs.hidden = signedIn;
     accountForm.hidden = signedIn;
   }
-
-  request('account').then(({ email }) => showAccountEmail(email)).catch((error) => {
-    accountError.textContent = error.message;
-  });
-  accountForm.addEventListener('submit', async (event) => {
+  request("account")
+    .then(function (result) {
+      return showAccountEmail(result.email);
+    })
+    .catch(function (error) {
+      accountError.textContent = error.message;
+    });
+  accountForm.addEventListener("submit", function (event) {
     event.preventDefault();
-    const { email, password, confirmation } = Object.fromEntries(new FormData(accountForm));
-    if (accountMode === 'signup' && password !== confirmation) {
-      accountError.textContent = '비밀번호가 일치하지 않아요.';
+    var fields = new FormData(accountForm);
+    var email = fields.get("email");
+    var password = fields.get("password");
+    var confirmation = fields.get("confirmation");
+    if (accountMode === "signup" && password !== confirmation) {
+      accountError.textContent = "비밀번호가 일치하지 않아요.";
       return;
     }
     accountSubmit.disabled = true;
-    accountError.textContent = '';
-    const action = accountMode;
-    try {
-      await cartQueue;
-      const result = await request('account', { method: 'POST', body: { action, email, password } });
-      showAccountEmail(result.email);
-      accountForm.reset();
-      if (resumeCommunity()) return;
-      announce(action === 'signup' ? '가입을 완료했어요' : '로그인했어요');
-    } catch (error) {
-      accountError.textContent = error.message;
-    } finally {
-      accountSubmit.disabled = false;
-    }
+    accountError.textContent = "";
+    var action = accountMode;
+    cartQueue
+      .then(function () {
+        return request("account", {
+          method: "POST",
+          body: { action: action, email: email, password: password },
+        });
+      })
+      .then(function (result) {
+        showAccountEmail(result.email);
+        accountForm.reset();
+        if (resumeCommunity()) return;
+        announce(action === "signup" ? "가입을 완료했어요" : "로그인했어요");
+      })
+      .catch(function (error) {
+        accountError.textContent = error.message;
+      })
+      .finally(function () {
+        accountSubmit.disabled = false;
+      });
   });
-  byId('account-logout').addEventListener('click', async (event) => {
-    const button = event.currentTarget;
+  byId("account-logout").addEventListener("click", function (event) {
+    var button = event.currentTarget;
     button.disabled = true;
-    try {
-      await cartQueue;
-      await request('account', { method: 'POST', body: { action: 'logout' } });
-      showAccountEmail('');
-      drawCart({});
-      announce('로그아웃했어요');
-    } catch (error) {
-      accountError.textContent = error.message;
-    } finally {
-      button.disabled = false;
-    }
+    cartQueue
+      .then(function () {
+        return request("account", { method: "POST", body: { action: "logout" } });
+      })
+      .then(function () {
+        showAccountEmail("");
+        drawCart({});
+        announce("로그아웃했어요");
+      })
+      .catch(function (error) {
+        accountError.textContent = error.message;
+      })
+      .finally(function () {
+        button.disabled = false;
+      });
   });
 }
-
-const admin = byId('admin');
+var admin = byId("admin");
 if (admin) initializeAdmin();
-
 function initializeAdmin() {
-  const adminForm = byId('admin-form');
-  const adminStatus = byId('admin-status');
-  const adminCancel = byId('admin-cancel');
-  const adminSave = byId('admin-save');
-  let adminBusy = false;
-
+  var adminForm = byId("admin-form");
+  var adminStatus = byId("admin-status");
+  var adminCancel = byId("admin-cancel");
+  var adminSave = byId("admin-save");
+  var adminBusy = false;
   function editProduct(id) {
-    const row = id ? document.querySelector('[data-admin-id="' + id + '"]') : null;
-    const product = row?.dataset;
-    const form = adminForm.elements;
-    form.id.value = id || '0';
-    form.namedItem('name').value = product?.name || '';
-    form.kind.value = product?.kind || '';
-    form.price.value = product?.price || '';
-    form.oldPrice.value = product?.oldPrice || '';
-    adminSave.textContent = id ? '수정 저장' : '상품 등록';
+    var row = id ? document.querySelector('[data-admin-id="' + id + '"]') : null;
+    var product = row ? row.dataset : {};
+    var form = adminForm.elements;
+    form.id.value = id || "0";
+    form.namedItem("name").value = product.name || "";
+    form.kind.value = product.kind || "";
+    form.price.value = product.price || "";
+    form.oldPrice.value = product.oldPrice || "";
+    adminSave.textContent = id ? "수정 저장" : "상품 등록";
     adminCancel.hidden = !id;
-    adminStatus.textContent = '';
+    adminStatus.textContent = "";
   }
-
-  async function mutateProduct(method, body, id) {
+  function mutateProduct(method, body, id) {
     if (adminBusy) return;
-    const key = adminForm.elements.key.value.trim();
+    var key = adminForm.elements.key.value.trim();
     if (!key) {
-      adminStatus.textContent = '관리자 키를 입력해주세요.';
+      adminStatus.textContent = "관리자 키를 입력해주세요.";
       adminForm.elements.key.focus();
       return;
     }
     adminBusy = true;
     adminSave.disabled = true;
-    try {
-      await request('products', { method, body, key, id });
-      sessionStorage.setItem('moebox-admin-status', '상품 정보를 저장했어요.');
-      window.location.hash = 'admin';
-      window.location.reload();
-    } catch (error) {
-      adminStatus.textContent = error.message;
-      adminBusy = false;
-      adminSave.disabled = false;
-    }
+    request("products", { method: method, body: body, key: key, id: id })
+      .then(function () {
+        sessionStorage.setItem("moebox-admin-status", "상품 정보를 저장했어요.");
+        window.location.hash = "admin";
+        window.location.reload();
+      })
+      .catch(function (error) {
+        adminStatus.textContent = error.message;
+        adminBusy = false;
+        adminSave.disabled = false;
+      });
   }
-
-  adminForm.addEventListener('submit', (event) => {
+  adminForm.addEventListener("submit", function (event) {
     event.preventDefault();
-    const form = Object.fromEntries(new FormData(adminForm));
-    const id = Number(form.id);
-    const body = { id, name: form.name, kind: form.kind, price: Number(form.price), oldPrice: Number(form.oldPrice) };
-    void mutateProduct(id ? 'PUT' : 'POST', body);
+    var form = Object.fromEntries(new FormData(adminForm));
+    var id = Number(form.id);
+    var body = {
+      id: id,
+      name: form.name,
+      kind: form.kind,
+      price: Number(form.price),
+      oldPrice: Number(form.oldPrice),
+    };
+    void mutateProduct(id ? "PUT" : "POST", body);
   });
-  adminCancel.addEventListener('click', () => editProduct(0));
-  admin.addEventListener('click', (event) => {
-    const button = event.target.closest('[data-edit], [data-delete]');
+  adminCancel.addEventListener("click", function () {
+    return editProduct(0);
+  });
+  admin.addEventListener("click", function (event) {
+    var button = event.target.closest("[data-edit], [data-delete]");
     if (!button || adminBusy) return;
-    const id = Number(button.closest('[data-admin-id]').dataset.adminId);
-    if (button.hasAttribute('data-edit')) {
+    var id = Number(button.closest("[data-admin-id]").dataset.adminId);
+    if (button.hasAttribute("data-edit")) {
       editProduct(id);
-      adminForm.elements.namedItem('name').focus();
-    } else if (window.confirm(button.closest('[data-admin-id]').dataset.name + ' 상품을 삭제할까요?')) {
-      void mutateProduct('DELETE', undefined, id);
+      adminForm.elements.namedItem("name").focus();
+    } else if (
+      window.confirm(button.closest("[data-admin-id]").dataset.name + " 상품을 삭제할까요?")
+    ) {
+      void mutateProduct("DELETE", undefined, id);
     }
   });
-  if (window.location.hash === '#admin') {
+  if (window.location.hash === "#admin") {
     admin.open = true;
-    adminStatus.textContent = sessionStorage.getItem('moebox-admin-status') || '';
-    sessionStorage.removeItem('moebox-admin-status');
+    adminStatus.textContent = sessionStorage.getItem("moebox-admin-status") || "";
+    sessionStorage.removeItem("moebox-admin-status");
   }
-
 }
-
 function resumeCommunity() {
-  const query = new URLSearchParams(location.search);
-  if (query.get('return') !== 'community') return false;
-  const id = query.get('id');
-  const kind = query.get('kind') === 'review' ? 'review' : 'topic';
-  location.assign(context + '/community.jsp?' + (id && /^[1-9][0-9]*$/.test(id) ? 'id=' + id : 'kind=' + kind));
+  var query = new URLSearchParams(location.search);
+  if (query.get("return") !== "community") return false;
+  var id = query.get("id");
+  var kind = query.get("kind") === "review" ? "review" : "topic";
+  location.assign(
+    context + "/community.jsp?" + (id && /^[1-9][0-9]*$/.test(id) ? "id=" + id : "kind=" + kind)
+  );
   return true;
 }

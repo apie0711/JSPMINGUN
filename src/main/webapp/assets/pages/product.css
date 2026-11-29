@@ -1,0 +1,30 @@
+.detail-back {
+  display: inline-block;
+  margin-bottom: 1.5rem;
+  color: #603bb4;
+}
+.product-detail {
+  display: grid;
+  gap: 2rem;
+  align-items: start;
+}
+.product-detail img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 1rem;
+}
+.product-detail .detail-price {
+  margin: 0 0 1.5rem;
+  font-size: 1.4rem;
+}
+.detail-price del {
+  margin-left: 0.75rem;
+  font-size: 1rem;
+  color: #60576b;
+}
+@media (min-width: 768px) {
+  .product-detail {
+    grid-template-columns: 1fr 1fr;
+  }
+}
