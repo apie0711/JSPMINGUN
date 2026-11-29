@@ -1,5 +1,0 @@
-<%@ page pageEncoding="UTF-8" %>
-<nav class="community-tabs" aria-label="커뮤니티 메뉴">
-        <a href="<%= board %>?kind=topic" <%= review ? "" : "aria-current=\"page\"" %>>자유게시판</a>
-        <a href="<%= board %>?kind=review" <%= review ? "aria-current=\"page\"" : "" %>>상품 후기</a>
-    </nav>

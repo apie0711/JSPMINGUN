@@ -36,12 +36,10 @@ JSP가 MySQL에서 읽은 상품으로 페이지를 렌더링한다. 검색과 �
 
 ### JSP 화면 파일
 
-- `index.jsp`와 `community.jsp`는 접속 주소와 전체 페이지 구성을 담당한다.
-- `src/main/webapp/WEB-INF/views/store/`에는 배너, 상품, 관리자, 계정, 장바구니 등의 화면이 나뉘어 있다.
-- `src/main/webapp/WEB-INF/views/community/`에는 목록(`post-list.jspf`), 상세(`post-detail.jspf`), 작성·수정(`post-form.jspf`), 댓글(`comments.jspf`)이 분리되어 있다. 요청 처리 코드는 `request.jspf`에 있다.
+각 화면의 JSP 파일에서 화면 구성과 표시할 데이터를 확인할 수 있다.
 
 ### 메뉴별 실행 주소
 
 `index.jsp`는 `home.jsp`로 연결하고 `new.jsp`, `best.jsp`, `categories.jsp`, `collection.jsp`, `events.jsp`, `community.jsp`는 각각 별도 화면이다. 로그인·회원가입·장바구니·상품 관리는 각각 `login.jsp`, `signup.jsp`, `cart.jsp`, `admin.jsp`에서 열린다.
 
-상단 공통 메뉴는 `WEB-INF/views/common/navigation.jspf`에 있다. 메뉴나 로고를 수정하면 쇼핑몰과 커뮤니티 화면에 함께 적용된다. 상품 목록의 베스트 및 한정판은 기존 시안의 추천 상품으로 구성된다.
+상단 메뉴 마크업은 각 화면 JSP에 있다. 전체 메뉴를 바꿀 때는 각 화면에 같은 변경을 반영한다. 상품 목록의 베스트 및 한정판은 기존 시안의 추천 상품으로 구성된다.
