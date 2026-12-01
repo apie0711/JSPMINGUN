@@ -61,3 +61,10 @@ CREATE TABLE IF NOT EXISTS community_images (
     FOREIGN KEY (post_id) REFERENCES community_posts(id) ON DELETE CASCADE,
     INDEX community_images_post_id (post_id, id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS product_images (
+    product_id INT PRIMARY KEY,
+    media_type VARCHAR(32) NOT NULL,
+    image_data MEDIUMBLOB NOT NULL,
+    FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

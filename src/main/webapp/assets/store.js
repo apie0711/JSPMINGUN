@@ -15,12 +15,13 @@ function request(resource, options) {
   var url = options && options.id ? endpoint + "?id=" + encodeURIComponent(options.id) : endpoint;
   var headers = { Accept: "application/json" };
   var body = options && options.body;
-  if (body) headers["Content-Type"] = "application/json";
+  var multipart = body instanceof FormData;
+  if (body && !multipart) headers["Content-Type"] = "application/json";
   if (options && options.key) headers["X-Admin-Key"] = options.key;
   return fetch(url, {
     method: (options && options.method) || "GET",
     headers: headers,
-    body: body ? JSON.stringify(body) : undefined,
+    body: multipart ? body : body ? JSON.stringify(body) : undefined,
   }).then(function (response) {
     return response
       .json()
@@ -104,6 +105,7 @@ favoriteButtons.forEach(function (button) {
 });
 if (favoriteButtons.length) loadFavorites();
 function productPhotoPath(product) {
+  if (product.imageFile === "uploaded") return "/product-image.jsp?id=" + Number(product.id);
   if (/^[a-z0-9-]+\.webp$/.test(product.imageFile || "")) {
     return "/assets/products/" + product.imageFile;
   }
@@ -408,11 +410,12 @@ function initializeAdmin() {
     form.price.value = product.price || "";
     form.oldPrice.value = product.oldPrice || "";
     form.newArrival.checked = product.newArrival === "true";
+    form.photo.value = "";
     adminSave.textContent = id ? "수정 저장" : "상품 등록";
     adminCancel.hidden = !id;
     adminStatus.textContent = "";
   }
-  function mutateProduct(body) {
+  function mutateProduct(body, withPhoto) {
     if (adminBusy) return;
     var key = adminForm.elements.key.value.trim();
     if (!key) {
@@ -424,7 +427,9 @@ function initializeAdmin() {
     adminSave.disabled = true;
     request("products", { method: "POST", body: body, key: key })
       .then(function () {
-        sessionStorage.setItem("moebox-admin-status", "상품 정보를 저장했어요.");
+        sessionStorage.setItem("moebox-admin-status", withPhoto
+          ? "상품과 이미지를 저장했어요."
+          : "상품 정보를 저장했어요.");
         window.location.hash = "admin";
         window.location.reload();
       })
@@ -447,7 +452,18 @@ function initializeAdmin() {
       oldPrice: Number(form.oldPrice),
       newArrival: form.newArrival === "on",
     };
-    void mutateProduct(body);
+    var photo = adminForm.elements.namedItem("photo").files[0];
+    if (photo) {
+      if (!photo.size || photo.size > 4 * 1024 * 1024) {
+        adminStatus.textContent = "상품 이미지는 4MB까지 올릴 수 있어요.";
+        return;
+      }
+      var upload = new FormData();
+      upload.append("product", JSON.stringify(body));
+      upload.append("photo", photo);
+      body = upload;
+    }
+    void mutateProduct(body, Boolean(photo));
   });
   adminCancel.addEventListener("click", function () {
     return editProduct(0);

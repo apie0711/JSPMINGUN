@@ -2,3 +2,19 @@
   min-height: 55vh;
   padding-top: 2rem;
 }
+
+.admin-form .admin-new-arrival {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  cursor: pointer;
+}
+
+.admin-form .admin-new-arrival input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  padding: 0;
+  accent-color: #7254d8;
+}

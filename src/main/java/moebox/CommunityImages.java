@@ -25,7 +25,7 @@ public class CommunityImages {
         public final String type;
         public final byte[] data;
 
-        private Upload(String type, byte[] data) {
+        Upload(String type, byte[] data) {
             this.type = type;
             this.data = data;
         }

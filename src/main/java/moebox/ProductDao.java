@@ -17,10 +17,11 @@ public class ProductDao {
         private String imageFile;
 
         public boolean hasPhoto() {
-            return imageFile != null && imageFile.matches("[a-z0-9-]+\\.webp");
+            return "uploaded".equals(imageFile) || (imageFile != null && imageFile.matches("[a-z0-9-]+\\.webp"));
         }
 
         public String imagePath() {
+            if ("uploaded".equals(imageFile)) return "/product-image.jsp?id=" + id;
             return hasPhoto() ? "/assets/products/" + imageFile : "/assets/neon-heroes.png";
         }
 
@@ -83,21 +84,67 @@ public class ProductDao {
     }
 
     public boolean save(Product product, boolean update) throws SQLException {
+        return save(product, update, null);
+    }
+
+    public boolean save(Product product, boolean update, CommunityImages.Upload image) throws SQLException {
         boolean setNewArrival = product.newArrival != null;
         String sql = update
             ? "UPDATE products SET name=?, kind=?, price=?, old_price=?"
-                + (setNewArrival ? ", is_new=?" : "") + " WHERE id=?"
+                + (setNewArrival ? ", is_new=?" : "")
+                + (image != null ? ", image_file='uploaded'" : "") + " WHERE id=?"
             : "INSERT INTO products (name, kind, price, old_price"
-                + (setNewArrival ? ", is_new) VALUES (?, ?, ?, ?, ?)" : ") VALUES (?, ?, ?, ?)");
+                + (setNewArrival ? ", is_new" : "") + (image != null ? ", image_file" : "")
+                + ") VALUES (?, ?, ?, ?" + (setNewArrival ? ", ?" : "")
+                + (image != null ? ", 'uploaded'" : "") + ")";
         try (Connection connection = connect();
-             PreparedStatement statement = connection.prepareStatement(sql)) {
+             PreparedStatement statement = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             statement.setString(1, product.name.strip());
             statement.setString(2, product.kind);
             statement.setInt(3, product.price);
             statement.setInt(4, product.oldPrice);
             if (setNewArrival) statement.setBoolean(5, product.newArrival);
             if (update) statement.setInt(setNewArrival ? 6 : 5, product.id);
-            return statement.executeUpdate() > 0;
+            if (image == null) return statement.executeUpdate() > 0;
+
+            connection.setAutoCommit(false);
+            try {
+                if (statement.executeUpdate() == 0) {
+                    connection.rollback();
+                    return false;
+                }
+                int productId = product.id;
+                if (!update) {
+                    try (ResultSet keys = statement.getGeneratedKeys()) {
+                        if (!keys.next()) throw new SQLException("Missing generated product ID");
+                        productId = keys.getInt(1);
+                    }
+                }
+                try (PreparedStatement photo = connection.prepareStatement(
+                         "INSERT INTO product_images (product_id, media_type, image_data) VALUES (?, ?, ?) AS incoming "
+                             + "ON DUPLICATE KEY UPDATE media_type=incoming.media_type, image_data=incoming.image_data")) {
+                    photo.setInt(1, productId);
+                    photo.setString(2, image.type);
+                    photo.setBytes(3, image.data);
+                    photo.executeUpdate();
+                }
+                connection.commit();
+                return true;
+            } catch (SQLException error) {
+                connection.rollback();
+                throw error;
+            }
+        }
+    }
+
+    public CommunityImages.Upload findImage(int id) throws SQLException {
+        try (Connection connection = connect();
+             PreparedStatement statement = connection.prepareStatement(
+                 "SELECT media_type, image_data FROM product_images WHERE product_id=?")) {
+            statement.setInt(1, id);
+            try (ResultSet rows = statement.executeQuery()) {
+                return rows.next() ? new CommunityImages.Upload(rows.getString(1), rows.getBytes(2)) : null;
+            }
         }
     }
 

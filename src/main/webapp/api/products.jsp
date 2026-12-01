@@ -2,6 +2,7 @@
 <%@ page import="com.google.gson.Gson,com.google.gson.JsonParseException,java.util.Map,java.sql.SQLException,moebox.ProductDao,java.nio.charset.StandardCharsets,java.security.MessageDigest" %>
 <%@ include file="/WEB-INF/db.jsp" %>
 <%@ page import="com.google.gson.JsonObject" %>
+<%@ page import="javax.servlet.http.Part,javax.servlet.ServletException,moebox.CommunityImages" %>
 <%
 response.setHeader("Cache-Control", "no-store");
 request.setCharacterEncoding("UTF-8");
@@ -41,11 +42,34 @@ try {
         return;
     }
 
-    JsonObject input = json.fromJson(request.getReader(), JsonObject.class);
+    CommunityImages.Upload image = null;
+    JsonObject input;
+    String contentType = request.getContentType();
+    if (contentType != null && contentType.startsWith("multipart/form-data")) {
+        try {
+            Part photo = request.getPart("photo");
+            if (photo == null) throw new IllegalArgumentException("상품 이미지를 선택해주세요.");
+            try (InputStream stream = photo.getInputStream()) {
+                image = CommunityImages.read(stream);
+            }
+            input = json.fromJson(request.getParameter("product"), JsonObject.class);
+        } catch (IllegalArgumentException error) {
+            response.setStatus(400);
+            out.print(json.toJson(Map.of("error", error.getMessage())));
+            return;
+        } catch (ServletException | IOException | IllegalStateException error) {
+            response.setStatus(400);
+            out.print(json.toJson(Map.of("error", "상품 이미지는 4MB까지 올릴 수 있어요.")));
+            return;
+        }
+    } else {
+        input = json.fromJson(request.getReader(), JsonObject.class);
+    }
     if (input == null) throw new IllegalArgumentException();
     String action = input.has("action") ? input.get("action").getAsString() : "create";
     boolean changed;
     if ("delete".equals(action)) {
+        if (image != null) throw new IllegalArgumentException();
         int id = input.has("id") ? input.get("id").getAsInt() : 0;
         if (id < 1) throw new IllegalArgumentException();
         changed = dao.delete(id);
@@ -56,7 +80,7 @@ try {
         if (product == null || !product.isValid() || (update && product.id < 1)) {
             throw new IllegalArgumentException();
         }
-        changed = dao.save(product, update);
+        changed = dao.save(product, update, image);
     }
 
     response.setStatus(changed ? ("create".equals(action) ? 201 : 200) : 404);

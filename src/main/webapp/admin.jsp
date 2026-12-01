@@ -76,11 +76,11 @@ if ("new".equals(activePage)) {
         <link rel="icon" href="<%= base %>/assets/favicon.png">
         <link rel="stylesheet" href="<%= base %>/assets/store.css">
         <link rel="stylesheet" href="<%= base %>/assets/site.css">
-        <link rel="stylesheet" href="<%= base %>/assets/pages/admin.css">
+        <link rel="stylesheet" href="<%= base %>/assets/pages/admin.css?v=20261201">
         <link rel="stylesheet" href="<%= base %>/assets/theme.css">
         <script src="<%= base %>/assets/theme.js"></script>
         <script src="<%= base %>/assets/navigation.js" defer></script>
-        <script src="<%= base %>/assets/store.js" defer></script>
+        <script src="<%= base %>/assets/store.js?v=20261201" defer></script>
     </head>
     <body data-context="<%= base %>" data-page="<%= activePage %>">
         <div class="min-h-screen bg-[#faf9f6] text-[#191820] selection:bg-violet-200 selection:text-violet-950">
@@ -245,7 +245,10 @@ String[][] navLinks = {
                         </label>
                         <label>정가 (선택)<input type="number" name="oldPrice" min="0" max="2147483647" value=""/>
                         </label>
-                        <label><input type="checkbox" name="newArrival"> 신상품으로 표시</label>
+                        <label>상품 이미지 (선택)<input type="file" name="photo" accept="image/jpeg,image/png,image/gif"/>
+                            <small>JPG, PNG, GIF · 최대 4MB</small>
+                        </label>
+                        <label class="admin-new-arrival"><input type="checkbox" name="newArrival"> 신상품으로 표시</label>
                         <div class="admin-actions">
                             <button id="admin-save" class="primary-button">상품 등록</button>
                             <button id="admin-cancel" type="button" hidden>수정 취소</button>
